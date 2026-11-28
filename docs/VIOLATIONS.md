@@ -20,7 +20,7 @@
 | V-ENG-004-02 | ENG-STD-004 §6.1 | HIGH | RESOLVED |
 | V-ENG-005-01 | ENG-STD-005 §1, §2.2 | HIGH | RESOLVED |
 | V-ENG-006-01 | ENG-STD-006 §1 | HIGH | RESOLVED |
-| V-ENG-005-02 | ENG-STD-005 §1.3 | HIGH (proposed) | OPEN |
+| V-ENG-005-02 | ENG-STD-005 §1.3 | HIGH (proposed) | RESOLVED |
 | V-ENG-002-02 | ENG-STD-002 §1.1, §4.1 | CRITICAL (proposed) | OPEN |
 | V-ENG-006-02 | ENG-STD-006 §2.4 | HIGH (proposed) | RESOLVED |
 | V-ENG-004-03 | ENG-STD-004 §0, §6.1 | HIGH | RESOLVED |
@@ -118,7 +118,7 @@ Severity  : HIGH
 Impact    : Shell defects and style drift in the field-test runner are caught only by hand.
 Fix       : Pin shellcheck and shfmt (dev extras), run both on phasectl's own shell in CI, fix the findings. scripts/hooks/ is vendored from eng-principles 74e7e76 and is not edited here: its lint and format belong upstream (shellcheck 0.11.0 reports SC2034 at scripts/hooks/pre-push:32).
 When      : 2026-11-23
-Status    : RESOLVED — shellcheck 0.11.0.1 (shellcheck-py) and shfmt 3.14.1 (shfmt-py 4.2.0) pinned in pyproject.toml; .github/workflows/ci.yml job `shell-lint` runs both on scripts/field-test.sh; SC1007 fixed (`CDPATH=''`) and the file formatted (shfmt -i 4 -ci -sr, eng-principles' flags). SC2034 in the vendored pre-push is reported upstream and fixed in eng-principles PR #21 (open); re-vendoring after it merges is a separate phasectl change. Making `shell-lint` a required check is a ruleset change for the governor (ENG-STD-005 §2.2); until then CI runs it on every PR without blocking merge
+Status    : RESOLVED — shellcheck 0.11.0.1 (shellcheck-py) and shfmt 3.14.1 (shfmt-py 4.2.0) pinned in pyproject.toml; .github/workflows/ci.yml job `shell-lint` runs both on scripts/field-test.sh; SC1007 fixed (`CDPATH=''`) and the file formatted (shfmt -i 4 -ci -sr, eng-principles' flags). SC2034 in the vendored pre-push is reported upstream and fixed in eng-principles PR #21 (merged as 8ac97b3); re-vendoring now that it has merged is a separate phasectl change. Making `shell-lint` a required check is a ruleset change for the governor (ENG-STD-005 §2.2); until then CI runs it on every PR without blocking merge
 Anchor    : DECISION-001
 
 ### V-ENG-008-01
