@@ -21,7 +21,7 @@
 | V-ENG-005-01 | ENG-STD-005 §1, §2.2 | HIGH | RESOLVED |
 | V-ENG-006-01 | ENG-STD-006 §1 | HIGH | RESOLVED |
 | V-ENG-005-02 | ENG-STD-005 §1.3 | HIGH (proposed) | RESOLVED |
-| V-ENG-002-02 | ENG-STD-002 §1.1, §4.1 | CRITICAL (proposed) | OPEN |
+| V-ENG-002-02 | ENG-STD-002 §1.1, §4.1 | CRITICAL (proposed) | RESOLVED |
 | V-ENG-006-02 | ENG-STD-006 §2.4 | HIGH (proposed) | RESOLVED |
 | V-ENG-004-03 | ENG-STD-004 §0, §6.1 | HIGH | RESOLVED |
 | V-ENG-008-01 | ENG-STD-008 security | HIGH | RESOLVED |
@@ -98,7 +98,7 @@ Severity  : CRITICAL (per §4.1; proposed, governor to confirm)
 Impact    : The PRIOR_DECISIONS guarantees (verbatim, labelled historical, no model call, explicit when empty) are tested but not specified. They can change without a contract to check against.
 Fix       : Backfill: the `start` SPEC (V-ENG-002-01 order: close, then start) states the PRIOR_DECISIONS behaviour as invariants, and the existing tests map to them.
 When      : With the close/start SPECs (V-ENG-002-01).
-Status    : OPEN
+Status    : RESOLVED — SPEC-002 states the PRIOR_DECISIONS behaviour as invariants (INV-002-01..05: no model call by default, verbatim and deduplicated, labelled historical, not derived from the final summary, explicit when empty) and the tests map to them: tests/test_prior_decisions_v0.py is cited from SPEC-002 INV-002-01, -02 and -04, and from SPEC-003 INV-003-05 (PRs #13, #30)
 Anchor    : DECISION-001
 
 
