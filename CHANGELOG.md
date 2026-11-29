@@ -36,6 +36,12 @@ from the merged pull requests and the v0.1.0 tag.
 
 ### Fixed
 - Session snapshots keep the original turns (#8) and decision references (#9).
+- Tool-less phases carry a guardrail in the prompt: the model has no tools,
+  and a reply that still looks like tool use is marked unverified and left
+  out of the close snapshot (#6, #28).
+- `close` warns on stderr (`warning: session graph not updated: …`) and
+  still exits 0 when the graph store cannot be opened or a graph write
+  fails; the session stays closed in SQLite (V-ENG-004-01, #31).
 
 ## [0.1.0] - 2026-08-02
 
