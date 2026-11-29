@@ -174,4 +174,4 @@ Risk    : An agent could claim an acceptance the governor never gave.
           Bounded by: the pull request names where the acceptance was
           given; the reviewing session checks it; the change is limited to
           recording it; and the governor can revert or supersede it.
-Status  : PROPOSED (relayed by engineering-fa from the governor, 2026-11-26; pending the governor's first-hand acceptance or merge)
+Status  : ACCEPTED (governor, 2026-11-26, by merging #27)
