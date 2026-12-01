@@ -23,6 +23,7 @@ INV-003-09 — The live git block sent and printed by `chat` MUST be the SPEC-00
 INV-003-10 — The history conflict line in `chat` MUST be computed from the historical turns actually sent in that request (SPEC-002 definition). Verified by: test_inv_003_10_chat_history_conflict_line
 INV-003-07 — Stdin over 12 000 chars MUST be cut to 12 000, and the cut MUST be stated inside the text sent to the model: `[stdin truncated: first 12000 of <N> chars]`. Verified by: test_inv_003_07_stdin_truncation_visible_to_model
 INV-003-08 — A refusal MUST exit with the code in the contract. Verified by: test_inv_003_08_no_active_session
+INV-003-11 — When the phase has no tools, the system prompt MUST include: `You have no tools in this phase. Do not write command output, file contents, tool calls, or anything that looks like tool use; say what you would check instead.` Verified by: tests/test_toolless_guard.py::test_toolless_phase_prompt_contains_guardrail
 
 ## Out of scope
 - The provider's context window. Ollama can drop the start of a long prompt without notice; detecting or preventing that needs its own decision (a follow-up violation under DECISION-006).
