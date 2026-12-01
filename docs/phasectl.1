@@ -82,7 +82,12 @@ context and warns that this may cause signal loss due to compression.
 [\fB--compress\fR]
 [\fB--quiet\fR]
 .PP
-Send a message under the current phase's system prompt.
+Send a message under the current phase's system prompt. In a phase
+without tools that prompt also carries a guardrail: the model has no
+tools, and a reply that still looks like tool use or command output is
+stored unverified and left out of the snapshot
+.B close
+writes.
 Nothing is compressed by default: when the running token estimate exceeds
 the phase budget, every turn is still sent and a warning is printed. With
 .BR --compress ,
@@ -121,6 +126,12 @@ or
 .B DECISION-<n>
 tokens found in it are linked into
 .IR ~/.config/phasectl/graph.json .
+If that store cannot be opened, written, or closed, the session is still
+closed and
+.B close
+exits 0 after printing
+.RB \(oq "warning: session graph not updated: <error>" \(cq
+on stderr.
 Prints
 .RI < session-id >
 .RI < turns >\(->1
