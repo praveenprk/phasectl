@@ -41,6 +41,7 @@ INV-001-09 — With `--summarize`, a model failure MUST exit 2 and leave the ses
 INV-001-10 — No active session MUST exit 3 with `No active session to close.` on stderr. Verified by: test_inv_001_10_no_active_session
 INV-001-11 — Stdout MUST be exactly one line, `<session-id-8> <turns>→1 <tokens>t`, where `<turns>` counts stored turns outside phase `_compression`. Verified by: test_inv_001_11_stdout_line
 INV-001-12 — If the graph store cannot be opened or a graph write fails, `close` MUST still exit 0 with the session closed in SQLite, MUST print `warning: session graph not updated: <error>` on stderr, and MUST keep stdout to the one line of INV-001-11. Verified by: test_inv_001_12_graph_failure_warns
+INV-001-13 — The input to `close --summarize` MUST exclude assistant turns marked `assistant_unverified_tool_use` and include ordinary assistant turns. Verified by: tests/test_toolless_guard.py::test_flagged_turn_is_excluded_from_close_input, tests/test_toolless_guard.py::test_normal_turn_is_included_in_close_input
 
 ## Out of scope
 - What the snapshot is used for at the next `start` (SPEC-002).
