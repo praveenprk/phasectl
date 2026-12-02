@@ -22,6 +22,9 @@ from the merged pull requests and the v0.1.0 tag.
   statement, commit hooks, AGENTS.md, SECURITY.md (#12, #16, #21, #22, #24).
 - CI on every pull request: ruff lint and format, pytest on Python 3.11 and
   3.13, hook tests, shellcheck and shfmt (#17, #18).
+- Pin GitHub Actions to commit SHAs and enable weekly pip and GitHub Actions
+  dependency updates (DECISION-001).
+- Audit installed project dependencies with pip-audit in CI (DECISION-001).
 
 ### Changed
 - `scripts/field-test.sh` needs the repository under test named with
