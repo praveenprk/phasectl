@@ -1,5 +1,5 @@
 # RFC-001 — Lossless context by default
-Status: OPEN (no open questions; closes on governor approval) · Date: 2026-11-08
+Status: ACCEPTED (governor, 2026-12-03; option 3, recorded as DECISION-006) · Date: 2026-11-08
 
 ## Problem
 
