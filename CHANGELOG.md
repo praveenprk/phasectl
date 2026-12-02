@@ -9,6 +9,8 @@ from the merged pull requests and the v0.1.0 tag.
 ## [Unreleased]
 
 ### Added
+- Code of conduct, issue template and pull request template for community
+  contributions.
 - `start` carries prior decisions into a new session as a verbatim,
   CLI-built PRIOR_DECISIONS block labelled historical (#11).
 - Deterministic field-test runner, `scripts/field-test.sh` (#10).
