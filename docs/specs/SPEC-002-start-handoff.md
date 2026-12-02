@@ -64,6 +64,7 @@ INV-002-10 — `CURRENT_GIT_STATE` MUST come from live git and print `unavailabl
 INV-002-12 — The live git block MUST name HEAD's subject and every changed path as git reports it (up to 50 lines, then an explicit count of the rest). None of it may come from stored history. Verified by: test_inv_002_12_live_git_block_names_head_and_changes
 INV-002-13 — When the historical turns stored by `start` name a local branch other than the live one, the live git block MUST end with the history conflict line, listing those branches in first-mention order. Otherwise the line MUST be absent. Verified by: test_inv_002_13_history_conflict_line
 INV-002-11 — The refusals in the contract MUST exit 1 and change nothing. Verified by: test_inv_002_11_refusals
+INV-002-14 — Resume synthesis MUST NOT replace the separately returned authoritative live git state, which MUST retain the current branch and, when available, the last commit hash. Verified by: tests/test_resume_grounding.py::test_resume_block_grounds_current_branch_in_live_git, tests/test_resume_grounding.py::test_resume_block_separates_authoritative_git_state_from_synthesis
 
 ## Out of scope
 - Legacy sessions closed before SPEC-001: their stored turns are used as they are. A legacy `prior_decisions` turn uses the PR #11 format, and its lines are carried as they stand.

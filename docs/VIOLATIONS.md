@@ -36,7 +36,6 @@ Severity  : HIGH
 Impact    : Tests (tests/test_*_v0.py) have no SPEC invariants to trace to. A behaviour change cannot be checked against a contract.
 Fix       : Backfill (ENG-STD-002 §4.1): write an RFC and SPEC per command surface, honestly describing current behaviour. Start with `close` (session snapshot + graph), then `start`/resume. Then map existing tests to INV ids.
 When      : Before the next feature.
-Unmapped  : 2 legacy tests verify behaviour no SPEC states yet: tests/test_resume_grounding.py::test_resume_block_grounds_current_branch_in_live_git, tests/test_resume_grounding.py::test_resume_block_separates_authoritative_git_state_from_synthesis
 Status    : OPEN
 Anchor    : DECISION-001
 
