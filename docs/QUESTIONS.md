@@ -79,3 +79,28 @@ Recommend: A, because the session's record is already safe in SQLite, a
            re-running cannot recover.
 Raised by: this pull request (ns/phasectl-v00401-graph-warning)
 Status   : ANSWERED (governor, standing rule 2026-11-25): A → no change (DECISION-007)
+
+### Q-004
+Scenario : `close` commits the session to SQLite, then writes the graph
+           (`src/phasectl/cli.py:981-989`). If that write fails, it warns
+           (Q-003 A) and the graph stays partial: `close` on a closed
+           session does nothing. SQLite turns are the source record. The
+           graph uses MERGE-like upserts, not CREATE:
+           `src/phasectl/graph.py:127-135,169-179`; stable node keys and
+           duplicate-edge checks make rebuilding idempotent. Like a bank
+           rebuilding a customer-facing balance view from its ledger when
+           the view falls behind, the view is never the record.
+Options  : A — Set a `graph_synced` flag on the session row only after a
+                successful graph write. Every phasectl command first retries
+                graph writes for closed sessions with the flag unset, rebuilt
+                from SQLite, and warns on failure. `phasectl graph --rebuild
+                [SESSION]` does the same on demand.
+            B — Only the explicit `phasectl graph --rebuild [SESSION]`
+                command; nothing automatic. `close`'s warning names it.
+            C — Leave it: the warning is the whole remedy; document that the
+                graph can lag.
+Recommend: A, because the failure repairs itself without anyone noticing a
+            warning, SQLite stays the single record, and rebuilding uses the
+            same code path either way.
+Raised by: V-ENG-004-01 (Fix line); review by engineering-fa
+Status   : OPEN
