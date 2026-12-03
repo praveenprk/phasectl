@@ -1,0 +1,208 @@
+import json
+import shutil
+import sqlite3
+
+import pytest
+from typer.testing import CliRunner
+
+from phasectl import cli
+
+INFER_PROJECT_FROM_CWD = cli._infer_project_from_cwd
+
+
+@pytest.fixture
+def check_env(tmp_path, monkeypatch):
+    config_dir = tmp_path / "phasectl"
+    config_dir.mkdir()
+    config_file = config_dir / "config.toml"
+    config_file.write_text('[provider]\nbackend = "anthropic"\n')
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        cli, "_load_config", lambda: {"provider": {"backend": "anthropic"}}
+    )
+    monkeypatch.setattr(cli, "list_phases", lambda: ["one"])
+    monkeypatch.setattr(cli, "load_phase", lambda name: {})
+    monkeypatch.setattr(shutil, "which", lambda command: None)
+    monkeypatch.setattr(cli, "_infer_project_from_cwd", lambda config: None)
+    monkeypatch.setattr(cli, "key_source", lambda: "not set")
+    monkeypatch.setattr(cli, "is_git_repo", lambda path: False)
+    runner = CliRunner()
+    return runner, config_dir, config_file
+
+
+def test_check_catches_subsystem_exceptions_and_continues(check_env, monkeypatch):
+    runner, _, _ = check_env
+    monkeypatch.setattr(
+        cli, "key_source", lambda: (_ for _ in ()).throw(ValueError("auth broke"))
+    )
+    result = runner.invoke(cli.app, ["check", "--json"])
+    payload = json.loads(result.stdout)
+
+    assert result.exit_code == 1
+    assert payload["checks"][1] == {
+        "name": "auth",
+        "ok": False,
+        "status": "fail",
+        "message": "error: auth broke",
+    }
+    assert [row["name"] for row in payload["checks"]] == [
+        "config",
+        "auth",
+        "db",
+        "phases",
+        "index",
+        "indexer",
+        "git",
+    ]
+    assert payload["checks"][2]["status"] == "ok"
+
+
+@pytest.mark.parametrize(
+    ("auth_status", "exit_code", "overall"),
+    [("fail", 1, False), ("unconfigured", 0, True), ("ok", 0, True)],
+)
+def test_check_exit_status_follows_result_statuses(
+    check_env, monkeypatch, auth_status, exit_code, overall
+):
+    runner, _, _ = check_env
+    monkeypatch.setattr(
+        cli,
+        "key_source",
+        lambda: (
+            (_ for _ in ()).throw(RuntimeError("broken"))
+            if auth_status == "fail"
+            else "not set"
+            if auth_status == "unconfigured"
+            else "environment"
+        ),
+    )
+    result = runner.invoke(cli.app, ["check", "--json"])
+
+    assert result.exit_code == exit_code
+    assert json.loads(result.stdout)["ok"] is overall
+
+
+def test_check_json_shape_and_ok_semantics(check_env, monkeypatch):
+    runner, _, _ = check_env
+    monkeypatch.setattr(cli, "_infer_project_from_cwd", lambda config: None)
+    result = runner.invoke(cli.app, ["check", "--json"])
+    payload = json.loads(result.stdout)
+
+    assert result.exit_code == 0
+    assert payload["project"] is None
+    assert payload["ok"] is True
+    assert len(result.stdout.splitlines()) == 1
+    assert all(
+        set(row) == {"name", "ok", "status", "message"}
+        and row["ok"] is (row["status"] == "ok")
+        for row in payload["checks"]
+    )
+
+
+def test_check_human_output_uses_status_markers(check_env, monkeypatch):
+    runner, _, _ = check_env
+    monkeypatch.setattr(cli, "key_source", lambda: "not set")
+    result = runner.invoke(cli.app, ["check"])
+
+    assert result.exit_code == 0
+    assert "config:    " in result.stdout and "✓" in result.stdout
+    assert "auth:      " in result.stdout and "—" in result.stdout
+    assert "git:       " in result.stdout and "—" in result.stdout
+    assert len(result.stdout.splitlines()) == 7
+
+
+def test_check_db_counts_sessions_without_writing_data(check_env, monkeypatch):
+    runner, config_dir, _ = check_env
+    db_path = config_dir / "sessions.db"
+    with sqlite3.connect(db_path) as connection:
+        connection.execute(
+            """CREATE TABLE sessions (
+                id TEXT PRIMARY KEY, project TEXT NOT NULL, created_at TEXT NOT NULL,
+                closed_at TEXT, opening_phase TEXT NOT NULL, closing_phase TEXT,
+                final_summary TEXT, total_tokens INTEGER DEFAULT 0
+            )"""
+        )
+        connection.executemany(
+            """INSERT INTO sessions (id, project, created_at, opening_phase)
+               VALUES (?, 'project', 'now', 'phase')""",
+            [("a",), ("b",)],
+        )
+        connection.execute(
+            """CREATE TABLE turns (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL,
+                phase TEXT NOT NULL, role TEXT NOT NULL, content TEXT NOT NULL,
+                token_estimate INTEGER NOT NULL, timestamp TEXT NOT NULL,
+                compressed INTEGER NOT NULL DEFAULT 0, origin TEXT
+            )"""
+        )
+    result = runner.invoke(cli.app, ["check", "--json"])
+    payload = json.loads(result.stdout)
+
+    assert result.exit_code == 0
+    assert "2 sessions" in next(
+        row["message"] for row in payload["checks"] if row["name"] == "db"
+    )
+    with sqlite3.connect(db_path) as connection:
+        assert connection.execute("SELECT id FROM sessions ORDER BY id").fetchall() == [
+            ("a",),
+            ("b",),
+        ]
+    assert not (config_dir / "graph.json").exists()
+
+
+def test_check_project_precedence_and_longest_matching_index(
+    check_env, monkeypatch, tmp_path
+):
+    runner, _, _ = check_env
+    root = tmp_path / "projects"
+    nested = root / "nested"
+    nested.mkdir(parents=True)
+    config = {
+        "defaults": {"project": "default"},
+        "projects": {
+            "short": {"index_path": str(root)},
+            "long": {"index_path": str(nested)},
+        },
+    }
+    monkeypatch.setattr(cli, "_load_config", lambda: config)
+    monkeypatch.chdir(nested)
+
+    explicit = runner.invoke(cli.app, ["check", "--json", "--project", "explicit"])
+    assert json.loads(explicit.stdout)["project"] == "explicit"
+    configured = runner.invoke(cli.app, ["check", "--json"])
+    assert json.loads(configured.stdout)["project"] == "default"
+
+    config["defaults"] = {}
+    monkeypatch.setattr(cli, "_infer_project_from_cwd", INFER_PROJECT_FROM_CWD)
+    inferred = runner.invoke(cli.app, ["check", "--json"])
+    assert json.loads(inferred.stdout)["project"] == "long"
+    assert next(
+        row for row in json.loads(inferred.stdout)["checks"] if row["name"] == "index"
+    )["message"].startswith("long →")
+
+
+def test_check_unconfigured_conditions_do_not_fail(check_env, monkeypatch):
+    runner, _, config_file = check_env
+    config_file.unlink()
+    monkeypatch.setattr(cli, "_load_config", lambda: {})
+    monkeypatch.setattr(cli, "key_source", lambda: "not set")
+    monkeypatch.setattr(cli, "get_index_path", lambda project, config: None)
+    monkeypatch.setattr(cli, "is_git_repo", lambda path: False)
+    monkeypatch.setattr(shutil, "which", lambda command: None)
+    monkeypatch.setattr(cli, "_infer_project_from_cwd", lambda config: None)
+    result = runner.invoke(cli.app, ["check", "--json"])
+    payload = json.loads(result.stdout)
+    statuses = {row["name"]: row["status"] for row in payload["checks"]}
+
+    assert result.exit_code == 0
+    assert payload["ok"] is True
+    assert statuses == {
+        "config": "unconfigured",
+        "auth": "unconfigured",
+        "db": "ok",
+        "phases": "ok",
+        "index": "unconfigured",
+        "indexer": "unconfigured",
+        "git": "unconfigured",
+    }

@@ -8,13 +8,13 @@ Refuses    : Any subsystem check that raises an exception is recorded as `fail` 
 
 ## Invariants
 INV-006-01 — `check` MUST make no LLM/API request and MUST NOT write to the graph. Verified by: none (gap)
-INV-006-02 — Every subsystem-level exception MUST become a failed result row without preventing later subsystem checks from running. Verified by: none (gap)
-INV-006-03 — Each status `fail` MUST make the overall result false and produce exit 1; with no `fail`, the command MUST exit 0, including when one or more results are `unconfigured`. Verified by: none (gap)
-INV-006-04 — JSON mode MUST emit one JSON document with `ok`, nullable `project`, and checks whose entries include `name`, `ok`, `status`, and `message`; `ok` MUST be true only for status `ok`. Verified by: none (gap)
-INV-006-05 — Human mode MUST print one line per result to stdout, using ✓ for `ok`, — for `unconfigured`, and ✗ for `fail`. Verified by: none (gap)
-INV-006-06 — The `db` check MUST query the SQLite `sessions` count and MUST NOT write SQLite or graph data. Verified by: none (gap)
-INV-006-07 — Project selection MUST prefer the explicit `--project`, then configured default, then cwd inference; cwd inference MUST prefer the longest matching configured index path, otherwise the enclosing Git repository basename. Verified by: none (gap)
-INV-006-08 — Missing config, absent auth key, missing project/index path, absent indexer, and non-Git repository MUST be reported as unconfigured rather than failed. Verified by: none (gap)
+INV-006-02 — Every subsystem-level exception MUST become a failed result row without preventing later subsystem checks from running. Verified by: `test_check_catches_subsystem_exceptions_and_continues`
+INV-006-03 — Each status `fail` MUST make the overall result false and produce exit 1; with no `fail`, the command MUST exit 0, including when one or more results are `unconfigured`. Verified by: `test_check_exit_status_follows_result_statuses`
+INV-006-04 — JSON mode MUST emit one JSON document with `ok`, nullable `project`, and checks whose entries include `name`, `ok`, `status`, and `message`; `ok` MUST be true only for status `ok`. Verified by: `test_check_json_shape_and_ok_semantics`
+INV-006-05 — Human mode MUST print one line per result to stdout, using ✓ for `ok`, — for `unconfigured`, and ✗ for `fail`. Verified by: `test_check_human_output_uses_status_markers`
+INV-006-06 — The `db` check MUST query the SQLite `sessions` count and MUST NOT write SQLite or graph data. Verified by: `test_check_db_counts_sessions_without_writing_data`
+INV-006-07 — Project selection MUST prefer the explicit `--project`, then configured default, then cwd inference; cwd inference MUST prefer the longest matching configured index path, otherwise the enclosing Git repository basename. Verified by: `test_check_project_precedence_and_longest_matching_index`
+INV-006-08 — Missing config, absent auth key, missing project/index path, absent indexer, and non-Git repository MUST be reported as unconfigured rather than failed. Verified by: `test_check_unconfigured_conditions_do_not_fail`
 
 ## Open points
 - `_load_config()` may create the default config file before any result rows are prepared, despite the command being a health check.
