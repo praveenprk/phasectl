@@ -7,11 +7,11 @@ Guarantees : Loads the CLI configuration and opens the SQLite store, then resolv
 Refuses    : No active session → stderr `No active session. Run 'phasectl start' first.`, exit 3; no session update or turn/graph write. Unknown phase → stderr `Phase 'PH' not found. Available phases: <comma-separated sorted phase names>`, exit 1; no session update or turn/graph write.
 
 ## Invariants
-INV-005-01 — When an active session exists for the resolved project and `PH` resolves, `switch` MUST set that session's `closing_phase` to `PH` in SQLite. Verified by: tests/field/test_field_runner.py::test_field_runner
-INV-005-02 — Switching phase MUST NOT add or alter turns, close the session, or write a graph record. Verified by: none (gap)
-INV-005-03 — With no active session for the resolved project, `switch` MUST print the stated refusal on stderr, exit 3, and MUST NOT update a session. Verified by: none (gap)
-INV-005-04 — With an unknown phase, `switch` MUST print the stated refusal and sorted available phase names on stderr, exit 1, and MUST NOT update a session. Verified by: none (gap)
-INV-005-05 — A successful switch MUST print the phase name, token budget, and first 150 characters of the system prompt with an ellipsis to stderr; `--quiet`/`-q` MUST suppress that confirmation. Verified by: none (gap)
+INV-005-01 — When an active session exists for the resolved project and `PH` resolves, `switch` MUST set that session's `closing_phase` to `PH` in SQLite. Verified by: tests/test_spec005_switch.py::test_inv_005_01_success_persists_phase_without_turns_or_graph
+INV-005-02 — Switching phase MUST NOT add or alter turns, close the session, or write a graph record. Verified by: tests/test_spec005_switch.py::test_inv_005_01_success_persists_phase_without_turns_or_graph
+INV-005-03 — With no active session for the resolved project, `switch` MUST print the stated refusal on stderr, exit 3, and MUST NOT update a session. Verified by: tests/test_spec005_switch.py::test_inv_005_02_no_active_session_refuses_without_update
+INV-005-04 — With an unknown phase, `switch` MUST print the stated refusal and sorted available phase names on stderr, exit 1, and MUST NOT update a session. Verified by: tests/test_spec005_switch.py::test_inv_005_03_unknown_phase_refuses_with_sorted_names_without_update
+INV-005-05 — A successful switch MUST print the phase name, token budget, and first 150 characters of the system prompt with an ellipsis to stderr; `--quiet`/`-q` MUST suppress that confirmation. Verified by: tests/test_spec005_switch.py::test_inv_005_04_success_confirmation_reports_phase_budget_and_prompt; tests/test_spec005_switch.py::test_inv_005_05_quiet_suppresses_success_confirmation
 
 ## Open points
 - Opening the SQLite store initializes or migrates its schema before the command determines whether a session is active or the phase name is valid; those setup writes can occur on refusal.

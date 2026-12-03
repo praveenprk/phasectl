@@ -1,0 +1,93 @@
+"""SPEC-005 — `switch`: change the active session phase."""
+
+from unittest.mock import Mock
+
+import pytest
+from typer.testing import CliRunner
+
+from phasectl.cli import app
+from phasectl.phases import load_phase
+from phasectl.session import open_session
+from phasectl.store import SQLiteStore
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    db_path = tmp_path / "sessions.db"
+    store = SQLiteStore(str(db_path))
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    config = {
+        "defaults": {"project": "proj"},
+        "storage": {"db_path": str(db_path)},
+        "projects": {"proj": {"index_path": str(repo)}},
+    }
+    monkeypatch.setattr("phasectl.cli._load_config", lambda: config)
+    graph = Mock()
+    monkeypatch.setattr("phasectl.cli.persist_session_graph", graph)
+    return store, graph
+
+
+def _switch(*args):
+    return CliRunner().invoke(app, ["switch", *args])
+
+
+def test_inv_005_01_success_persists_phase_without_turns_or_graph(env):
+    store, graph = env
+    session = open_session(store, "proj", "design")
+    store.add_turn(session.id, "design", "user", "existing", 1)
+    turns_before = store.get_turns(session.id)
+
+    result = _switch("--phase", "impl")
+
+    assert result.exit_code == 0, result.output
+    assert store.get_session(session.id)["closing_phase"] == "impl"
+    assert store.get_turns(session.id) == turns_before
+    graph.assert_not_called()
+
+
+def test_inv_005_02_no_active_session_refuses_without_update(env):
+    store, _ = env
+    result = _switch("--phase", "impl")
+
+    assert result.exit_code == 3
+    assert "No active session. Run 'phasectl start' first." in result.stderr
+    assert store.get_active_session("proj") is None
+
+
+def test_inv_005_03_unknown_phase_refuses_with_sorted_names_without_update(env):
+    store, _ = env
+    session = open_session(store, "proj", "design")
+
+    result = _switch("--phase", "unknown")
+
+    assert result.exit_code == 1
+    assert "Phase 'unknown' not found. Available phases: " in result.stderr
+    names = result.stderr.rsplit(": ", maxsplit=1)[-1].strip().split(", ")
+    assert names == sorted(names)
+    assert store.get_session(session.id)["closing_phase"] is None
+
+
+def test_inv_005_04_success_confirmation_reports_phase_budget_and_prompt(env):
+    store, _ = env
+    open_session(store, "proj", "design")
+    phase = load_phase("impl")
+
+    result = _switch("--phase", "impl")
+
+    assert result.exit_code == 0, result.output
+    assert result.stdout == ""
+    assert (
+        f"Switched to impl. Budget: {phase.token_budget} tokens.\n"
+        f"[impl] {phase.system_prompt[:150]}..."
+    ) in result.stderr
+
+
+def test_inv_005_05_quiet_suppresses_success_confirmation(env):
+    store, _ = env
+    open_session(store, "proj", "design")
+
+    result = _switch("--phase", "impl", "--quiet")
+
+    assert result.exit_code == 0, result.output
+    assert result.stderr == ""
