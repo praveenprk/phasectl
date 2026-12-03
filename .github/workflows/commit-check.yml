@@ -18,6 +18,6 @@ permissions:
 
 jobs:
   commit-check:
-    uses: praveenprk/eng-principles/.github/workflows/commit-check.yml@86d9e76c8a119d691a2ed98273ee9833500c499d
+    uses: praveenprk/eng-principles/.github/workflows/commit-check.yml@efa2af683f16373dd2571287de9436fc9c73a470
     with:
       config: scripts/hooks
