@@ -32,7 +32,7 @@ def _switch(*args):
     return CliRunner().invoke(app, ["switch", *args])
 
 
-def test_inv_005_01_success_persists_phase_without_turns_or_graph(env):
+def test_inv_005_01_02_success_persists_phase_without_turns_or_graph(env):
     store, graph = env
     session = open_session(store, "proj", "design")
     store.add_turn(session.id, "design", "user", "existing", 1)
@@ -42,11 +42,14 @@ def test_inv_005_01_success_persists_phase_without_turns_or_graph(env):
 
     assert result.exit_code == 0, result.output
     assert store.get_session(session.id)["closing_phase"] == "impl"
+    active_session = store.get_active_session("proj")
+    assert active_session is not None
+    assert active_session["id"] == session.id
     assert store.get_turns(session.id) == turns_before
     graph.assert_not_called()
 
 
-def test_inv_005_02_no_active_session_refuses_without_update(env):
+def test_inv_005_03_no_active_session_refuses_without_update(env):
     store, _ = env
     result = _switch("--phase", "impl")
 
@@ -55,7 +58,7 @@ def test_inv_005_02_no_active_session_refuses_without_update(env):
     assert store.get_active_session("proj") is None
 
 
-def test_inv_005_03_unknown_phase_refuses_with_sorted_names_without_update(env):
+def test_inv_005_04_unknown_phase_refuses_with_sorted_names_without_update(env):
     store, _ = env
     session = open_session(store, "proj", "design")
 
@@ -68,7 +71,7 @@ def test_inv_005_03_unknown_phase_refuses_with_sorted_names_without_update(env):
     assert store.get_session(session.id)["closing_phase"] is None
 
 
-def test_inv_005_04_success_confirmation_reports_phase_budget_and_prompt(env):
+def test_inv_005_05_success_confirmation_reports_phase_budget_and_prompt(env):
     store, _ = env
     open_session(store, "proj", "design")
     phase = load_phase("impl")
