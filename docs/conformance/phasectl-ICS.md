@@ -9,9 +9,10 @@ Baseline: origin/main 8133191. `python -m pytest`: 91 passed (Python 3.13, 2026-
 
 ## phasectl SPECs
 
-SPEC-001 (`close`), SPEC-002 (`start`), SPEC-003 (`chat`) are DRAFT (RFC-001,
-DECISION-006). SPEC-004 (`status`) is DRAFT (backfill under V-ENG-002-01; no
-RFC). Per-invariant rows start here once they are closed.
+SPEC-001 (`close`), SPEC-002 (`start`), SPEC-003 (`chat`), SPEC-004 (`status`),
+SPEC-005 (`switch`), and SPEC-006 (`check`) are DRAFT. SPEC-001..003 are under
+RFC-001 and DECISION-006; SPEC-004..006 are backfills under V-ENG-002-01 with
+no RFC. Per-invariant rows start here once a SPEC is closed.
 
 ## eng-principles standards
 
