@@ -26,9 +26,9 @@ it may lose signal.
 
 ## New contract, or more detail on an existing one?
 
-New contract. No SPEC exists for `close`, `start` or `chat` (V-ENG-002-01).
-This RFC sets the rule; SPEC-001 (`close`), SPEC-002 (`start`) and SPEC-003
-(`chat` context assembly) state it as invariants. They also backfill the
+New contract (V-ENG-002-01). This RFC sets the rule; SPEC-001 (`close`),
+SPEC-002 (`start`) and SPEC-003 (`chat` context assembly) state it as
+invariants. They also backfill the
 shipped behaviour they keep, including PR #11's PRIOR_DECISIONS
 (V-ENG-002-02).
 

@@ -37,7 +37,11 @@ Code does : Six shipped commands have DRAFT backfill SPECs: close (SPEC-001), st
             auth status, and auth remove. They describe current behaviour; the original design
             lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed).
 Severity  : HIGH
-Impact    : Tests (tests/test_*_v0.py) have no SPEC invariants to trace to. A behaviour change cannot be checked against a contract.
+Impact    : The six backfilled command SPECs remain DRAFT, and the backfilled
+            commands lack RFCs. Some invariants are marked "none (gap)" or are
+            verified only by the field test, leaving behaviour without
+            adequate test evidence. A behaviour change cannot yet be checked
+            against a fully gated contract.
 Fix       : Backfill SPECs for the remaining commands, then close the six DRAFT SPECs through the
             required gates and map the remaining tests to INV ids. The backfills describe current
             behaviour; they do not replace the RFC/SPEC gates for future changes.
