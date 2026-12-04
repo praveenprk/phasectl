@@ -105,7 +105,6 @@ def persist_session_graph(
     app_config: dict,
 ) -> bool:
     store = None
-    warned = False
     success = False
     try:
         store = _get_graph_store(app_config)
@@ -125,20 +124,18 @@ def persist_session_graph(
             f"warning: session graph not updated: {type(e).__name__}: {e}",
             file=sys.stderr,
         )
-        warned = True
         success = False
     finally:
         if store is not None:
             try:
                 store.close()
             except Exception as e:
-                if not warned:
+                if success:
                     print(
                         f"warning: session graph not updated: {type(e).__name__}: {e}",
                         file=sys.stderr,
                     )
-                    warned = True
-                    success = False
+                success = False
     return success
 
 

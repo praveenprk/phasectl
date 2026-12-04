@@ -11,6 +11,18 @@ from the merged pull requests and the v0.1.0 tag.
 ### Added
 - Automatic repair of unsynced closed-session graphs and `graph --rebuild` from SQLite (Q-004).
 
+### Changed
+- Upgrading marks every existing closed session's graph as unsynced, so the first
+  phasectl command rebuilds the graph for the whole history from SQLite (Q-004).
+  The rebuild is idempotent, and SQLite stays the source record.
+
+### Fixed
+- `graph --rebuild` and the automatic retry link RFCs and DECISIONs from the same
+  deterministic snapshot `close` used, not the model-derived `--summarize` text
+  (Q-004). `close` stores that snapshot in `sessions.graph_summary`.
+- `graph --rebuild` names an unknown or open session in its error instead of
+  exiting silently, and closes its SQLite connection on every path.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added
