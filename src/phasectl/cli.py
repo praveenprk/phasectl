@@ -179,6 +179,8 @@ def main(
         _CLI_OVERRIDES["backend"] = backend
     if api_base is not None:
         _CLI_OVERRIDES["api_base"] = api_base
+    if not version:
+        _retry_unsynced_graphs()
 
 
 def _diag(msg: str, quiet: bool = False) -> None:
@@ -379,6 +381,34 @@ def _get_store(config: dict) -> SQLiteStore:
     raw = config["storage"]["db_path"]
     db = raw if raw else str(get_db_path())
     return SQLiteStore(db)
+
+
+def _rebuild_session_graph(store: SQLiteStore, session: dict, config: dict) -> bool:
+    if not session or not session.get("closed_at"):
+        return False
+    if persist_session_graph(
+        session["id"],
+        session["project"],
+        session.get("final_summary") or "",
+        session["created_at"],
+        config,
+    ):
+        store.mark_graph_synced(session["id"])
+        return True
+    return False
+
+
+def _retry_unsynced_graphs() -> None:
+    try:
+        config = _load_config()
+        store = _get_store(config)
+        for session in store.unsynced_closed_sessions():
+            _rebuild_session_graph(store, session, config)
+    except Exception as e:
+        print(
+            f"warning: session graph not updated: {type(e).__name__}: {e}",
+            file=sys.stderr,
+        )
 
 
 def _derive_current_phase(store: SQLiteStore, session_data: dict) -> str:
@@ -984,9 +1014,10 @@ def close(
     progress.step(
         f"updating graph ({len(rfcs)} RFCs, {len(decisions)} DECISIONs linked)..."
     )
-    persist_session_graph(
+    if persist_session_graph(
         session_data["id"], project, snapshot, session_data["created_at"], config
-    )
+    ):
+        store.mark_graph_synced(session_data["id"])
 
     progress.done()
     print(f"{session_data['id'][:8]} {len(turns)}→1 {total_tokens}t")
@@ -1349,6 +1380,12 @@ def graph(
         False, "--json", help="Emit the graph as a JSON {sessions: [...]} document."
     ),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Reserved."),
+    rebuild: bool = typer.Option(
+        False, "--rebuild", help="Rebuild graph data from SQLite."
+    ),
+    session: str = typer.Argument(
+        None, help="Session ID to rebuild; defaults to all closed sessions."
+    ),
 ):
     """Show closed sessions with their linked RFCs and DECISIONs.
 
@@ -1362,6 +1399,29 @@ def graph(
     from .graph import GraphStore
 
     config = _load_config()
+    if rebuild:
+        db_store = _get_store(config)
+        sessions = (
+            [db_store.get_session(session)]
+            if session
+            else db_store.unsynced_closed_sessions()
+        )
+        if not session:
+            rows = db_store.conn.execute(
+                "SELECT * FROM sessions WHERE closed_at IS NOT NULL"
+            ).fetchall()
+            sessions = [dict(row) for row in rows]
+        missing = session and sessions[0] is None
+        if missing:
+            print(f"Session not found: {session}", file=sys.stderr)
+            raise typer.Exit(1)
+        success = True
+        for item in sessions:
+            success = _rebuild_session_graph(db_store, item, config) and success
+        db_store.conn.close()
+        if not success:
+            raise typer.Exit(1)
+        return
     project = _resolve_project(project, config)
     graph_path = get_graph_path(config)
 

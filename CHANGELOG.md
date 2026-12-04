@@ -8,6 +8,9 @@ from the merged pull requests and the v0.1.0 tag.
 
 ## [Unreleased]
 
+### Added
+- Automatic repair of unsynced closed-session graphs and `graph --rebuild` from SQLite (Q-004).
+
 ## [0.2.0] - 2026-12-04
 
 ### Added
