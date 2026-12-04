@@ -35,10 +35,19 @@ def open_session(store: SQLiteStore, project: str, phase: str) -> Session:
 
 
 def close_session(
-    store: SQLiteStore, session_id: str, phase: str, summary: str, total_tokens: int
+    store: SQLiteStore,
+    session_id: str,
+    phase: str,
+    summary: str,
+    total_tokens: int,
+    graph_summary: Optional[str] = None,
 ) -> None:
     store.close_session(
-        id=session_id, phase=phase, summary=summary, total_tokens=total_tokens
+        id=session_id,
+        phase=phase,
+        summary=summary,
+        total_tokens=total_tokens,
+        graph_summary=graph_summary,
     )
 
 

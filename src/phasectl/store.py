@@ -14,7 +14,12 @@ class AbstractStore(Protocol):
     def update_session(self, id: str, **kwargs) -> None: ...
 
     def close_session(
-        self, id: str, phase: str, summary: str, total_tokens: int
+        self,
+        id: str,
+        phase: str,
+        summary: str,
+        total_tokens: int,
+        graph_summary: Optional[str] = None,
     ) -> None: ...
 
     def add_turn(
@@ -59,6 +64,7 @@ class SQLiteStore:
                 opening_phase   TEXT NOT NULL,
                 closing_phase   TEXT,
                 final_summary   TEXT,
+                graph_summary   TEXT,
                 total_tokens    INTEGER DEFAULT 0,
                 graph_synced    INTEGER NOT NULL DEFAULT 0
             );
@@ -93,6 +99,9 @@ class SQLiteStore:
                 "ALTER TABLE sessions ADD COLUMN graph_synced INTEGER NOT NULL DEFAULT 0"
             )
             self.conn.commit()
+        if "graph_summary" not in columns:
+            self.conn.execute("ALTER TABLE sessions ADD COLUMN graph_summary TEXT")
+            self.conn.commit()
 
     def mark_graph_synced(self, id: str) -> None:
         self.conn.execute("UPDATE sessions SET graph_synced = 1 WHERE id = ?", (id,))
@@ -101,6 +110,12 @@ class SQLiteStore:
     def unsynced_closed_sessions(self) -> list[dict]:
         rows = self.conn.execute(
             "SELECT * FROM sessions WHERE closed_at IS NOT NULL AND graph_synced = 0"
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def closed_sessions(self) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT * FROM sessions WHERE closed_at IS NOT NULL"
         ).fetchall()
         return [dict(row) for row in rows]
 
@@ -127,12 +142,17 @@ class SQLiteStore:
         self.conn.commit()
 
     def close_session(
-        self, id: str, phase: str, summary: str, total_tokens: int
+        self,
+        id: str,
+        phase: str,
+        summary: str,
+        total_tokens: int,
+        graph_summary: Optional[str] = None,
     ) -> None:
         now = datetime.now().isoformat()
         self.conn.execute(
-            "UPDATE sessions SET closed_at = ?, closing_phase = ?, final_summary = ?, total_tokens = ? WHERE id = ?",
-            (now, phase, summary, total_tokens, id),
+            "UPDATE sessions SET closed_at = ?, closing_phase = ?, final_summary = ?, graph_summary = ?, total_tokens = ? WHERE id = ?",
+            (now, phase, summary, graph_summary, total_tokens, id),
         )
         self.conn.commit()
 

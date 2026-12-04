@@ -386,10 +386,18 @@ def _get_store(config: dict) -> SQLiteStore:
 def _rebuild_session_graph(store: SQLiteStore, session: dict, config: dict) -> bool:
     if not session or not session.get("closed_at"):
         return False
+    graph_summary = session.get("graph_summary")
+    if not graph_summary:
+        turns = store.get_turns(session["id"])
+        graph_summary = (
+            build_snapshot(session["id"], turns)
+            if turns
+            else (session.get("final_summary") or "")
+        )
     if persist_session_graph(
         session["id"],
         session["project"],
-        session.get("final_summary") or "",
+        graph_summary,
         session["created_at"],
         config,
     ):
@@ -1008,7 +1016,9 @@ def close(
     total_tokens = sum(t["token_estimate"] for t in all_turns)
 
     progress.step("storing session snapshot...")
-    close_session(store, session_data["id"], current_phase, summary, total_tokens)
+    close_session(
+        store, session_data["id"], current_phase, summary, total_tokens, snapshot
+    )
 
     rfcs, decisions = extract_rfcs_and_decisions(snapshot)
     progress.step(
@@ -1401,27 +1411,29 @@ def graph(
     config = _load_config()
     if rebuild:
         db_store = _get_store(config)
-        sessions = (
-            [db_store.get_session(session)]
-            if session
-            else db_store.unsynced_closed_sessions()
-        )
-        if not session:
-            rows = db_store.conn.execute(
-                "SELECT * FROM sessions WHERE closed_at IS NOT NULL"
-            ).fetchall()
-            sessions = [dict(row) for row in rows]
-        missing = session and sessions[0] is None
-        if missing:
-            print(f"Session not found: {session}", file=sys.stderr)
-            raise typer.Exit(1)
-        success = True
-        for item in sessions:
-            success = _rebuild_session_graph(db_store, item, config) and success
-        db_store.conn.close()
-        if not success:
-            raise typer.Exit(1)
-        return
+        try:
+            if session:
+                item = db_store.get_session(session)
+                if item is None:
+                    print(f"Session not found: {session}", file=sys.stderr)
+                    raise typer.Exit(1)
+                if not item.get("closed_at"):
+                    print(
+                        f"Session {session} is not closed; only closed sessions can be rebuilt.",
+                        file=sys.stderr,
+                    )
+                    raise typer.Exit(1)
+                sessions = [item]
+            else:
+                sessions = db_store.closed_sessions()
+            success = True
+            for item in sessions:
+                success = _rebuild_session_graph(db_store, item, config) and success
+            if not success:
+                raise typer.Exit(1)
+            return
+        finally:
+            db_store.conn.close()
     project = _resolve_project(project, config)
     graph_path = get_graph_path(config)
 
