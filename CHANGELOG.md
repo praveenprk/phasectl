@@ -8,7 +8,7 @@ from the merged pull requests and the v0.1.0 tag.
 
 ## [Unreleased]
 
-## [0.1.1] - 2026-12-04
+## [0.2.0] - 2026-12-04
 
 ### Added
 - Code of conduct, issue template and pull request template for community
@@ -68,6 +68,6 @@ First public release.
   for piping.
 - README, man page (docs/phasectl.1) and `--help` for every command.
 
-[Unreleased]: https://github.com/praveenprk/phasectl/compare/v0.1.1...HEAD
-[0.1.1]: https://github.com/praveenprk/phasectl/compare/v0.1.0...v0.1.1
+[Unreleased]: https://github.com/praveenprk/phasectl/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/praveenprk/phasectl/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/praveenprk/phasectl/releases/tag/v0.1.0
