@@ -103,9 +103,10 @@ def persist_session_graph(
     summary: str,
     created_at: str,
     app_config: dict,
-) -> None:
+) -> bool:
     store = None
     warned = False
+    success = False
     try:
         store = _get_graph_store(app_config)
         store.save_session_node(session_id, project, created_at)
@@ -118,13 +119,14 @@ def persist_session_graph(
         for decision_id in decisions:
             store.save_decision(decision_id, project, "")
             store.link_session_decision(session_id, decision_id)
+        success = True
     except Exception as e:
         print(
             f"warning: session graph not updated: {type(e).__name__}: {e}",
             file=sys.stderr,
         )
         warned = True
-        return
+        success = False
     finally:
         if store is not None:
             try:
@@ -135,6 +137,9 @@ def persist_session_graph(
                         f"warning: session graph not updated: {type(e).__name__}: {e}",
                         file=sys.stderr,
                     )
+                    warned = True
+                    success = False
+    return success
 
 
 def _get_graph_store(app_config: dict) -> GraphStore:
