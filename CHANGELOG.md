@@ -8,6 +8,8 @@ from the merged pull requests and the v0.1.0 tag.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
 ### Added
 - Code of conduct, issue template and pull request template for community
   contributions.
@@ -16,6 +18,7 @@ from the merged pull requests and the v0.1.0 tag.
 - Deterministic field-test runner, `scripts/field-test.sh` (#10).
 - RFC-001 with SPEC-001 (`close`), SPEC-002 (`start`) and SPEC-003 (`chat`),
   with tests for their invariants (#13, #14).
+- SPECs for `status`, `switch` and `check`, backfilled from the code.
 - The live git block names the HEAD subject and changed paths, and a history
   conflict line names stale branches against the live one (#15).
 - Governance: decisions, violations and questions registers, conformance
@@ -65,5 +68,6 @@ First public release.
   for piping.
 - README, man page (docs/phasectl.1) and `--help` for every command.
 
-[Unreleased]: https://github.com/praveenprk/phasectl/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/praveenprk/phasectl/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/praveenprk/phasectl/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/praveenprk/phasectl/releases/tag/v0.1.0

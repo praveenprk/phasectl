@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "phasectl"
-version = "0.1.0"
+version = "0.1.1"
 description = "Cognitive-mode manager for engineering sessions — phase-gated LLM chat with local sessions, provider-agnostic backends, and a plain-binary code indexer."
 readme = "README.md"
 requires-python = ">=3.11"
