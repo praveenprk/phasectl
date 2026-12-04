@@ -31,10 +31,10 @@
 
 ### V-ENG-002-01
 SPEC says : ENG-STD-002 §1.1 — "All work passes through five gates, in order." A SPEC precedes TEST and BUILD.
-Code does : No RFC or SPEC exists for any shipped behaviour. Design lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed), which are not gated specs with falsifiable invariants.
+Code does : Shipped behaviour has backfilled SPECs: close (SPEC-001), start (SPEC-002), chat (SPEC-003), status (SPEC-004), switch (SPEC-005), and check (SPEC-006). They describe current behaviour but remain DRAFT; the original design lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed).
 Severity  : HIGH
 Impact    : Tests (tests/test_*_v0.py) have no SPEC invariants to trace to. A behaviour change cannot be checked against a contract.
-Fix       : Backfill (ENG-STD-002 §4.1): write an RFC and SPEC per command surface, honestly describing current behaviour. Start with `close` (session snapshot + graph), then `start`/resume. Then map existing tests to INV ids.
+Fix       : Close the six backfilled SPECs through the required gates, then map any remaining existing tests to INV ids. The backfills describe current behaviour; they do not replace the RFC/SPEC gates for future changes.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
