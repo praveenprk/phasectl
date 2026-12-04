@@ -28,9 +28,8 @@ it may lose signal.
 
 New contract (V-ENG-002-01). This RFC sets the rule; SPEC-001 (`close`),
 SPEC-002 (`start`) and SPEC-003 (`chat` context assembly) state it as
-invariants. They also backfill the
-shipped behaviour they keep, including PR #11's PRIOR_DECISIONS
-(V-ENG-002-02).
+invariants. They also backfill the shipped behaviour they keep, including
+PR #11's PRIOR_DECISIONS (V-ENG-002-02).
 
 ## Options considered
 

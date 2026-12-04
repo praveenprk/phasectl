@@ -37,11 +37,13 @@ Code does : Six shipped commands have DRAFT backfill SPECs: close (SPEC-001), st
             auth status, and auth remove. They describe current behaviour; the original design
             lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed).
 Severity  : HIGH
-Impact    : The six backfilled command SPECs remain DRAFT, and the backfilled
-            commands lack RFCs. Some invariants are marked "none (gap)" or are
-            verified only by the field test, leaving behaviour without
-            adequate test evidence. A behaviour change cannot yet be checked
-            against a fully gated contract.
+Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
+            RFC-001; only SPEC-004..006 say "RFC: none". In SPEC-004..006,
+            INV-004-03, INV-004-07, INV-004-08, INV-004-09 and INV-006-01
+            are marked "none (gap)"; INV-004-01, INV-004-02, INV-004-04,
+            INV-004-05 and INV-004-06 are verified only by the field test.
+            These leave behaviour without adequate test evidence. A behaviour
+            change cannot yet be checked against a fully gated contract.
 Fix       : Backfill SPECs for the remaining commands, then close the six DRAFT SPECs through the
             required gates and map the remaining tests to INV ids. The backfills describe current
             behaviour; they do not replace the RFC/SPEC gates for future changes.
