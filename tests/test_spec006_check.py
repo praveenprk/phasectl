@@ -147,6 +147,38 @@ def test_check_human_output_uses_status_markers(check_env, monkeypatch):
     assert len(result.stdout.splitlines()) == 7
 
 
+def test_check_human_output_uses_each_rows_status_marker(check_env, monkeypatch):
+    runner, _, _ = check_env
+    monkeypatch.setattr(
+        cli, "key_source", lambda: (_ for _ in ()).throw(ValueError("auth broke"))
+    )
+    result = runner.invoke(cli.app, ["check"])
+    lines = {line.split(":", 1)[0]: line for line in result.stdout.splitlines()}
+
+    assert result.exit_code == 1
+    assert "✗" in lines["auth"]
+    assert "✓" in lines["config"]
+    assert "—" in lines["git"]
+
+
+def test_check_project_falls_back_to_git_repository_basename(
+    check_env, monkeypatch, tmp_path
+):
+    runner, _, _ = check_env
+    repo = tmp_path / "sample-repository"
+    repo.mkdir()
+    config = {"defaults": {}, "projects": {}}
+    monkeypatch.setattr(cli, "_load_config", lambda: config)
+    monkeypatch.setattr(cli, "_infer_project_from_cwd", INFER_PROJECT_FROM_CWD)
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(cli, "_git_toplevel", lambda cwd: str(repo))
+
+    result = runner.invoke(cli.app, ["check", "--json"])
+
+    assert result.exit_code == 0
+    assert json.loads(result.stdout)["project"] == "sample-repository"
+
+
 def test_check_db_counts_sessions_without_writing_data(check_env, monkeypatch):
     runner, config_dir, _ = check_env
     db_path = config_dir / "sessions.db"
