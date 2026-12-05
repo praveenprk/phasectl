@@ -5,7 +5,7 @@ import sqlite3
 import pytest
 from typer.testing import CliRunner
 
-from phasectl import cli
+from phasectl import api, cli
 
 INFER_PROJECT_FROM_CWD = cli._infer_project_from_cwd
 
@@ -56,6 +56,26 @@ def test_check_catches_subsystem_exceptions_and_continues(check_env, monkeypatch
         "git",
     ]
     assert payload["checks"][2]["status"] == "ok"
+
+
+def test_check_does_not_make_api_request_or_write_graph(check_env, monkeypatch):
+    runner, _, _ = check_env
+    graph_writes = []
+
+    def fail_if_called(*args, **kwargs):
+        pytest.fail("check must not construct an API provider or write to the graph")
+
+    def record_graph_write(*args, **kwargs):
+        graph_writes.append((args, kwargs))
+        pytest.fail("check must not write to the graph")
+
+    monkeypatch.setattr(api, "get_provider", fail_if_called)
+    monkeypatch.setattr(cli, "persist_session_graph", record_graph_write)
+
+    result = runner.invoke(cli.app, ["check", "--json"])
+
+    assert result.exit_code == 0
+    assert graph_writes == []
 
 
 @pytest.mark.parametrize(
