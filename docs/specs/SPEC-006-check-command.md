@@ -1,5 +1,5 @@
 # SPEC-006 — `check`: report subsystem health
-RFC: none (backfill, ENG-STD-002 §4.1) · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
+RFC: none (backfill, ENG-STD-002 §4.1; V-ENG-002-01) · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
 
 ## Contract (ENG-STD-003 §6)
 Accepts    : `phasectl check [--project P|-p P] [--json]`.
