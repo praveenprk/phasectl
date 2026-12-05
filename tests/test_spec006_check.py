@@ -1,6 +1,7 @@
 import json
 import shutil
 import sqlite3
+import subprocess
 
 import pytest
 from typer.testing import CliRunner
@@ -136,7 +137,7 @@ def test_check_project_falls_back_to_git_repository_basename(
     monkeypatch.setattr(cli, "_load_config", lambda: config)
     monkeypatch.setattr(cli, "_infer_project_from_cwd", INFER_PROJECT_FROM_CWD)
     monkeypatch.chdir(repo)
-    monkeypatch.setattr(cli, "_git_toplevel", lambda cwd: str(repo))
+    subprocess.run(["git", "init", str(repo)], check=True, capture_output=True)
 
     result = runner.invoke(cli.app, ["check", "--json"])
 
