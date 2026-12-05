@@ -160,6 +160,47 @@ def test_inv_004_05_closed_session_json_reports_contract_fields(env):
     }
 
 
+def test_inv_004_05_missing_total_tokens_defaults_to_zero(env, monkeypatch):
+    monkeypatch.setattr(
+        "phasectl.cli.SQLiteStore.get_last_session",
+        lambda self, project: {
+            "id": "12345678-closed",
+            "closed_at": "2026-02-03T04:05:06",
+        },
+    )
+
+    result = _status("--json")
+
+    assert result.exit_code == 0
+    assert json.loads(result.stdout)["tokens"] == 0
+
+
+def test_inv_004_05_missing_closed_at_defaults_to_unknown(env, monkeypatch):
+    monkeypatch.setattr(
+        "phasectl.cli.SQLiteStore.get_last_session",
+        lambda self, project: {"id": "12345678-closed", "total_tokens": 23},
+    )
+
+    result = _status("--json")
+
+    assert result.exit_code == 0
+    assert json.loads(result.stdout)["last_session"] == "unknown"
+
+
+def test_inv_004_05_human_output_reports_last_session(env):
+    store, _, _, _ = env
+    session = open_session(store, "proj", "design")
+    store.update_session(session.id, closed_at="2026-02-03T04:05:06")
+
+    result = _status()
+
+    assert result.exit_code == 0
+    assert (
+        result.stdout
+        == f"No active session.\nLast session: 2026-02-03 ({session.id[:8]})\n"
+    )
+
+
 def test_inv_004_06_no_session_history_reports_empty_status(env):
     result = _status()
 
