@@ -1,5 +1,5 @@
 # SPEC-005 — `switch`: change the active session phase
-RFC: none (backfill, ENG-STD-002 §4.1; V-ENG-002-01) · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
+RFC: none (backfill, ENG-STD-002 §4.1) · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
 
 ## Contract (ENG-STD-003 §6)
 Accepts    : `phasectl switch --phase PH [--quiet|-q]`.
