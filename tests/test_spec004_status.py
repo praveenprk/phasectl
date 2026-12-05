@@ -52,6 +52,20 @@ def test_inv_004_02_active_phase_prefers_closing_phase_then_last_turn(env):
     assert json.loads(last_turn_result.stdout)["phase"] == "build"
 
 
+def test_inv_004_02_active_phase_falls_back_to_opening_phase_without_turns(env):
+    store, _, _, _ = env
+    session = open_session(store, "proj", "design")
+
+    no_closing_phase_result = _status("--json")
+    assert no_closing_phase_result.exit_code == 0
+    assert json.loads(no_closing_phase_result.stdout)["phase"] == "design"
+
+    store.update_session(session.id, closing_phase="")
+    empty_closing_phase_result = _status("--json")
+    assert empty_closing_phase_result.exit_code == 0
+    assert json.loads(empty_closing_phase_result.stdout)["phase"] == "design"
+
+
 def test_inv_004_03_active_session_reports_stored_token_and_turn_counts(env):
     store, _, _, _ = env
     session = open_session(store, "proj", "design")
