@@ -45,6 +45,7 @@ def test_inv_005_01_02_success_persists_phase_without_turns_or_graph(env):
     active_session = store.get_active_session("proj")
     assert active_session is not None
     assert active_session["id"] == session.id
+    assert active_session["closed_at"] is None
     assert store.get_turns(session.id) == turns_before
     graph.assert_not_called()
 
@@ -56,6 +57,17 @@ def test_inv_005_03_no_active_session_refuses_without_update(env):
     assert result.exit_code == 3
     assert "No active session. Run 'phasectl start' first." in result.stderr
     assert store.get_active_session("proj") is None
+
+
+def test_inv_005_03_closed_session_closing_phase_is_unchanged(env):
+    store, _ = env
+    session = open_session(store, "proj", "design")
+    store.close_session(session.id, "review", None, 0)
+
+    result = _switch("--phase", "impl")
+
+    assert result.exit_code == 3
+    assert store.get_session(session.id)["closing_phase"] == "review"
 
 
 def test_inv_005_04_unknown_phase_refuses_with_sorted_names_without_update(env):
@@ -93,4 +105,15 @@ def test_inv_005_05_quiet_suppresses_success_confirmation(env):
     result = _switch("--phase", "impl", "--quiet")
 
     assert result.exit_code == 0, result.output
+    assert result.stderr == ""
+
+
+def test_inv_005_05_short_quiet_suppresses_success_confirmation(env):
+    store, _ = env
+    open_session(store, "proj", "design")
+
+    result = _switch("--phase", "impl", "-q")
+
+    assert result.exit_code == 0, result.output
+    assert result.stdout == ""
     assert result.stderr == ""
