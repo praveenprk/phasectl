@@ -34,6 +34,47 @@ def _status(*args):
     return CliRunner().invoke(app, ["status", *args])
 
 
+def test_inv_004_01_active_session_precedes_closed_history(env):
+    store, _, _, _ = env
+    closed = open_session(store, "proj", "old")
+    store.update_session(closed.id, closed_at="2026-01-01T00:00:00", total_tokens=9)
+    active = open_session(store, "proj", "current")
+
+    result = _status("--json")
+
+    assert result.exit_code == 0
+    assert json.loads(result.stdout) == {
+        "session_id": active.id[:8],
+        "project": "proj",
+        "phase": "current",
+        "tokens": 0,
+        "turns": 0,
+    }
+
+
+@pytest.mark.parametrize(
+    ("opening_phase", "turn_phase", "closing_phase", "expected_phase"),
+    [
+        ("opening", "turn", "closing", "closing"),
+        ("opening", "turn", "", "turn"),
+        ("opening", None, None, "opening"),
+    ],
+)
+def test_inv_004_02_active_phase_precedence(
+    env, opening_phase, turn_phase, closing_phase, expected_phase
+):
+    store, _, _, _ = env
+    session = open_session(store, "proj", opening_phase)
+    if turn_phase:
+        store.add_turn(session.id, turn_phase, "user", "message", 1)
+    store.update_session(session.id, closing_phase=closing_phase)
+
+    result = _status("--json")
+
+    assert result.exit_code == 0
+    assert json.loads(result.stdout)["phase"] == expected_phase
+
+
 def test_inv_004_02_active_phase_prefers_closing_phase_then_last_turn(env):
     store, _, _, _ = env
     session = open_session(store, "proj", "design")
@@ -82,6 +123,57 @@ def test_inv_004_03_active_session_reports_stored_token_and_turn_counts(env):
         "phase": "design",
         "tokens": 18,
         "turns": 2,
+    }
+
+
+def test_inv_004_04_active_json_has_exact_contract_and_short_id(env):
+    store, _, _, _ = env
+    session = open_session(store, "proj", "design")
+    store.add_turn(session.id, "design", "user", "hello", 3)
+
+    result = _status("--json")
+
+    payload = json.loads(result.stdout)
+    assert set(payload) == {"session_id", "project", "phase", "tokens", "turns"}
+    assert payload["session_id"] == session.id[:8]
+
+
+def test_inv_004_05_closed_session_json_reports_contract_fields(env):
+    store, _, _, _ = env
+    session = open_session(store, "proj", "design")
+    store.update_session(
+        session.id,
+        closed_at="2026-02-03T04:05:06",
+        total_tokens=23,
+    )
+
+    result = _status("--json")
+
+    assert result.exit_code == 0
+    assert json.loads(result.stdout) == {
+        "session_id": session.id[:8],
+        "project": "proj",
+        "phase": None,
+        "tokens": 23,
+        "turns": 0,
+        "last_session": "2026-02-03",
+    }
+
+
+def test_inv_004_06_no_session_history_reports_empty_status(env):
+    result = _status()
+
+    assert result.exit_code == 0
+    assert result.stdout.strip() == "No active session."
+    payload_result = _status("--json")
+    assert payload_result.exit_code == 0
+    assert json.loads(payload_result.stdout) == {
+        "session_id": None,
+        "project": "proj",
+        "phase": None,
+        "tokens": 0,
+        "turns": 0,
+        "last_session": None,
     }
 
 
