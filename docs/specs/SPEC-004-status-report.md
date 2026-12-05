@@ -8,7 +8,7 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 
 ## Invariants
 INV-004-01 — `status` MUST select the active session for the resolved project before consulting closed-session history. Verified by: tests/field/test_field_runner.py::test_field_runner
-INV-004-02 — For an active session, the reported phase MUST be `closing_phase` when truthy, else the last stored turn's phase when turns exist, else `opening_phase`. Verified by: tests/field/test_field_runner.py::test_field_runner
+INV-004-02 — For an active session, the reported phase MUST be `closing_phase` when truthy, else the last stored turn's phase when turns exist, else `opening_phase`. Verified by: tests/test_spec004_status.py::test_inv_004_02_active_phase_prefers_closing_phase_then_last_turn
 INV-004-03 — Active-session token count MUST equal the sum of its stored turns' `token_estimate` values, and turn count MUST equal the number of those turns. Verified by: tests/test_spec004_status.py::test_inv_004_03_active_session_reports_stored_token_and_turn_counts
 INV-004-04 — Active-session JSON MUST contain exactly `session_id`, `project`, `phase`, `tokens`, and `turns`; `session_id` MUST be the first eight characters of the stored id. Verified by: tests/field/test_field_runner.py::test_field_runner
 INV-004-05 — With no active session and a closed session, status MUST report that session's id and close date; JSON MUST set `phase` to null and `turns` to zero, use `total_tokens` or zero, and set `last_session` to the first ten characters of `closed_at` (defaulting the close date to `unknown`). Verified by: tests/field/test_field_runner.py::test_field_runner

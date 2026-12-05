@@ -34,6 +34,24 @@ def _status(*args):
     return CliRunner().invoke(app, ["status", *args])
 
 
+def test_inv_004_02_active_phase_prefers_closing_phase_then_last_turn(env):
+    store, _, _, _ = env
+    session = open_session(store, "proj", "design")
+    store.add_turn(session.id, "build", "user", "hello", 7)
+
+    store.update_session(session.id, closing_phase="review")
+    closing_phase_result = _status("--json")
+
+    assert closing_phase_result.exit_code == 0
+    assert json.loads(closing_phase_result.stdout)["phase"] == "review"
+
+    store.update_session(session.id, closing_phase="")
+    last_turn_result = _status("--json")
+
+    assert last_turn_result.exit_code == 0
+    assert json.loads(last_turn_result.stdout)["phase"] == "build"
+
+
 def test_inv_004_03_active_session_reports_stored_token_and_turn_counts(env):
     store, _, _, _ = env
     session = open_session(store, "proj", "design")
