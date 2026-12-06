@@ -110,3 +110,26 @@ Raised by: V-ENG-004-01 (Fix line); master review of phasectl #57
 Status   : ANSWERED (governor, 2026-12-04, review on PR #57): A, as
                recommended; the change must come with tests that cover the
                failed write, the automatic retry and `graph --rebuild`.
+
+### Q-005
+Scenario : A contributor runs `uv run --extra dev pytest` in a fresh clone
+           of phasectl. uv writes an uv.lock file. The file is not tracked
+           on main and not in .gitignore, so it shows as an untracked
+           change; the nightly runner then refuses to open the pull request
+           because the worktree is dirty, and correct work is lost at the
+           push step.
+Options  : A — Track uv.lock in git, as applications do: the lock file pins
+               the exact resolved dependency versions, and the dev extra
+               already pins ruff, shellcheck and shfmt exactly.
+           B — Add uv.lock to .gitignore and do not track it: the lock file
+               is a local artefact, and the resolution stays free to change.
+           C — Change nothing in the repository: the nightly runner cleans
+               the worktree instead, and phasectl keeps no lock file and no
+               ignore rule.
+Recommend: A, because phasectl already pins its dev tooling exactly (ruff
+           0.17.6, shellcheck-py, shfmt-py) and the lock extends those exact
+           pins to the whole dependency resolution, so every contributor and
+           the nightly runner works from the same environment and the
+           worktree stays clean without a runner-side workaround.
+Raised by: this pull request (docs/questions-uv-lock)
+Status   : OPEN
