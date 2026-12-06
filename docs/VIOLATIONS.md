@@ -49,8 +49,8 @@ Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
             behaviour without adequate test evidence. A behaviour change
             cannot yet be checked against a fully gated contract.
 Fix       : Backfill SPECs for the remaining commands, then close the six DRAFT SPECs through the
-            required gates and map the remaining tests to INV ids. Remaining
-            test gap: INV-004-02. INV-006-01 has a focused guard test in
+            required gates and map the remaining tests to INV ids. INV-006-01
+            has a focused guard test in
             tests/test_spec006_check.py. The backfills describe current behaviour;
             they do not replace the RFC/SPEC gates for future changes.
 When      : Before the next feature.
