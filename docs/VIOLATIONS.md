@@ -26,7 +26,7 @@
 | V-ENG-004-03 | ENG-STD-004 §0, §6.1 | HIGH | RESOLVED |
 | V-ENG-008-01 | ENG-STD-008 security | HIGH | RESOLVED |
 | V-ENG-008-06 | ENG-STD-008 changelog | HIGH | RESOLVED |
-| V-ENG-005-03 | ENG-STD-005 §5.1 | HIGH | OPEN |
+| V-ENG-005-03 | ENG-STD-005 §5.1 | HIGH | RESOLVED |
 
 ---
 
@@ -165,5 +165,6 @@ Severity  : HIGH (audit: OpenSSF Scorecard Signed-Releases, High)
 Impact    : A user cannot verify that a release came from the maintainer.
 Fix       : Release 0.2.0 as an SSH-signed tag on `stable`, cut by the governor after main is merged to stable. This change only prepares the CHANGELOG (0.2.0 dated 2026-12-08, the Unreleased Q-004 entries folded in); it does not tag.
 When      : 2026-12-08
-Status    : OPEN — resolved when the signed v0.2.0 tag exists on stable
+Status    : RESOLVED — 2026-12-08, SSH-signed tag v0.2.0 on stable at the #85 merge
+            commit 8682972 (GitHub verification: valid); release published from it
 Anchor    : DECISION-001
