@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 
 import pytest
@@ -38,6 +39,7 @@ def loose_env(monkeypatch, tmp_path):
 def test_loose_help_exposes_options_and_defaults(loose_env):
     runner, _, _ = loose_env
     result = runner.invoke(cli.app, ["loose", "--help"])
+    help_text = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", result.stdout)
 
     assert result.exit_code == 0
     for option in (
@@ -48,17 +50,38 @@ def test_loose_help_exposes_options_and_defaults(loose_env):
         "--synthesize",
         "--quiet",
     ):
-        assert option in result.stdout
-    assert "Base branch to compare against" in result.stdout
+        assert option in help_text
+    assert "Base branch to compare against" in help_text
 
 
-def test_loose_path_takes_precedence_and_json_has_contract_keys(loose_env):
+def test_loose_path_takes_precedence_and_json_has_contract_keys(loose_env, monkeypatch):
     runner, repo, _ = loose_env
     other = repo.parent / "other"
     other.mkdir()
-    result = runner.invoke(cli.app, ["loose", "--path", str(other), "--json"])
+    seen = []
+    monkeypatch.setattr(
+        cli,
+        "loose_collect",
+        lambda path, base, progress: (
+            seen.append((path, base))
+            or {
+                "repo": path,
+                "current_branch": "topic",
+                "base": base,
+                "uncommitted": {"dirty": False, "files": [], "count": 0},
+                "unmerged": [],
+                "stashes": [],
+                "unpushed": [],
+                "worktrees": [],
+            }
+        ),
+    )
+    result = runner.invoke(
+        cli.app, ["loose", "--path", str(other), "--project", "explicit", "--json"]
+    )
 
     assert result.exit_code == 0
+    assert seen == [(str(other), "main")]
     assert json.loads(result.stdout) == {
         "repo": str(other),
         "current_branch": "topic",
@@ -146,7 +169,30 @@ def test_synthesis_provider_error_returns_empty_line(monkeypatch):
 
 def test_loose_missing_api_key_is_successful_and_quiet(loose_env, monkeypatch):
     runner, _, _ = loose_env
-    monkeypatch.setattr(cli, "loose_synthesize_top_line", lambda data, config: "")
+    from phasectl import auth, provider
+
+    monkeypatch.delenv("PHASECTL_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(provider, "get_api_key", lambda: None)
+    monkeypatch.setattr(auth, "_has_security_cli", lambda: False)
+    monkeypatch.setattr(auth, "_has_secret_tool", lambda: False)
+    monkeypatch.setattr(auth, "_read_credentials_file", lambda: "")
+    monkeypatch.setattr(
+        cli,
+        "loose_collect",
+        lambda path, base, progress: {
+            "repo": path,
+            "current_branch": "topic",
+            "base": base,
+            "uncommitted": {"dirty": False, "files": [], "count": 0},
+            "unmerged": [
+                {"branch": "old-work", "ahead": 1, "last_rel": "3 months ago"}
+            ],
+            "stashes": [],
+            "unpushed": [],
+            "worktrees": [],
+        },
+    )
     monkeypatch.setattr(cli, "_compression_label", lambda config: "stub")
     result = runner.invoke(
         cli.app, ["loose", "--path", str(loose_env[1]), "--synthesize", "--quiet"]
