@@ -18,7 +18,11 @@ from the merged pull requests and the v0.1.0 tag.
 - Deterministic field-test runner, `scripts/field-test.sh` (#10).
 - RFC-001 with SPEC-001 (`close`), SPEC-002 (`start`) and SPEC-003 (`chat`),
   with tests for their invariants (#13, #14).
-- SPECs for `status`, `switch` and `check`, backfilled from the code.
+- SPECs for `status`, `switch` and `check`, backfilled from the code; and for
+  `index`, `graph`, `query`, `loose` and `auth` (SPEC-007 to SPEC-011), with
+  each command's no-write guarantee scoped to its handler (#72–#74, #77, #78,
+  #82).
+- The conformance statement assesses the previously open rows (#75, #79).
 - The live git block names the HEAD subject and changed paths, and a history
   conflict line names stale branches against the live one (#15).
 - Governance: decisions, violations and questions registers, conformance
