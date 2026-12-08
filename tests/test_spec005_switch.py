@@ -50,6 +50,26 @@ def test_inv_005_01_02_success_persists_phase_without_turns_or_graph(env):
     graph.assert_not_called()
 
 
+def test_inv_005_02_command_entry_retry_may_write_graph(env, monkeypatch, tmp_path):
+    store, _ = env
+    config = {
+        "defaults": {"project": "proj"},
+        "storage": {"db_path": str(tmp_path / "sessions.db")},
+        "graph": {"path": str(tmp_path / "graph.json")},
+    }
+    monkeypatch.setattr("phasectl.cli._load_config", lambda: config)
+    session = open_session(store, "proj", "design")
+    store.close_session(session.id, "review", "RFC-12 DECISION-3", 0)
+    assert store.unsynced_closed_sessions()
+
+    result = _switch("--phase", "impl")
+
+    assert result.exit_code == 3
+    assert store.get_session(session.id)["graph_synced"] == 1
+    assert not store.get_turns(session.id)
+    assert not store.get_active_session("proj")
+
+
 def test_inv_005_03_no_active_session_refuses_without_update(env):
     store, _ = env
     result = _switch("--phase", "impl")
