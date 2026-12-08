@@ -112,6 +112,22 @@ def test_inv_006_01_command_entry_retry_may_write_graph(
 
     real_persist = api.persist_session_graph
     writes = []
+    graph_writes = []
+
+    for method in (
+        "save_session_node",
+        "save_rfc",
+        "save_decision",
+        "link_session_rfc",
+        "link_session_decision",
+    ):
+        original = getattr(graph.GraphStore, method)
+
+        def record_graph_write(self, *args, _method=method, _original=original):
+            graph_writes.append(_method)
+            return _original(self, *args)
+
+        monkeypatch.setattr(graph.GraphStore, method, record_graph_write)
 
     def record_persist(*args, **kwargs):
         writes.append(args[0])
@@ -122,6 +138,13 @@ def test_inv_006_01_command_entry_retry_may_write_graph(
 
     assert result.exit_code == 0
     assert writes == ["closed"]
+    assert graph_writes == [
+        "save_session_node",
+        "save_rfc",
+        "link_session_rfc",
+        "save_decision",
+        "link_session_decision",
+    ]
     assert store.get_session("closed")["graph_synced"] == 1
     assert "warning: session graph not updated" not in result.output
 

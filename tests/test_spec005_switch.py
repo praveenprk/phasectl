@@ -5,7 +5,9 @@ from unittest.mock import Mock
 import pytest
 from typer.testing import CliRunner
 
+from phasectl import api
 from phasectl.cli import app
+from phasectl.graph import GraphStore
 from phasectl.phases import load_phase
 from phasectl.session import open_session
 from phasectl.store import SQLiteStore
@@ -32,8 +34,27 @@ def _switch(*args):
     return CliRunner().invoke(app, ["switch", *args])
 
 
-def test_inv_005_01_02_success_persists_phase_without_turns_or_graph(env):
+def test_inv_005_01_02_success_persists_phase_without_turns_or_graph(env, monkeypatch):
     store, graph = env
+    for method in (
+        "__init__",
+        "_save",
+        "save_session_node",
+        "save_rfc",
+        "save_decision",
+        "save_symbol",
+        "_add_edge",
+        "link_session_rfc",
+        "link_session_decision",
+        "link_session_symbol",
+    ):
+        monkeypatch.setattr(
+            GraphStore,
+            method,
+            lambda *args, **kwargs: pytest.fail(
+                f"switch handler must not write to graph ({method})"
+            ),
+        )
     session = open_session(store, "proj", "design")
     store.add_turn(session.id, "design", "user", "existing", 1)
     turns_before = store.get_turns(session.id)
@@ -58,14 +79,38 @@ def test_inv_005_02_command_entry_retry_may_write_graph(env, monkeypatch, tmp_pa
         "graph": {"path": str(tmp_path / "graph.json")},
     }
     monkeypatch.setattr("phasectl.cli._load_config", lambda: config)
+    monkeypatch.setattr("phasectl.cli.persist_session_graph", api.persist_session_graph)
     session = open_session(store, "proj", "design")
     store.close_session(session.id, "review", "RFC-12 DECISION-3", 0)
     assert store.unsynced_closed_sessions()
+
+    graph_writes = []
+    for method in (
+        "save_session_node",
+        "save_rfc",
+        "save_decision",
+        "link_session_rfc",
+        "link_session_decision",
+    ):
+        original = getattr(GraphStore, method)
+
+        def record_graph_write(self, *args, _method=method, _original=original):
+            graph_writes.append(_method)
+            return _original(self, *args)
+
+        monkeypatch.setattr(GraphStore, method, record_graph_write)
 
     result = _switch("--phase", "impl")
 
     assert result.exit_code == 3
     assert store.get_session(session.id)["graph_synced"] == 1
+    assert graph_writes == [
+        "save_session_node",
+        "save_rfc",
+        "link_session_rfc",
+        "save_decision",
+        "link_session_decision",
+    ]
     assert not store.get_turns(session.id)
     assert not store.get_active_session("proj")
 
