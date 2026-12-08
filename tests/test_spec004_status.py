@@ -6,6 +6,7 @@ import sqlite3
 import pytest
 from typer.testing import CliRunner
 
+from phasectl.api import persist_session_graph
 from phasectl.cli import app
 from phasectl.session import open_session
 from phasectl.store import SQLiteStore
@@ -145,3 +146,23 @@ def test_inv_004_09_unresolved_project_refuses_with_error(env, monkeypatch):
         "no project specified. Pass --project <name> or run from inside a project directory."
         in result.stderr
     )
+
+
+def test_inv_004_09_retry_may_write_graph_before_unresolved_project_refusal(
+    env, monkeypatch, tmp_path
+):
+    store, config, db_path, _ = env
+    config["defaults"] = {}
+    config["projects"] = {}
+    config["graph"] = {"path": str(tmp_path / "graph.json")}
+    monkeypatch.setattr("phasectl.cli.persist_session_graph", persist_session_graph)
+    monkeypatch.chdir(db_path.parent)
+    session = open_session(store, "proj", "design")
+    store.close_session(session.id, "review", "RFC-12", 0)
+
+    result = _status()
+
+    assert result.exit_code == 1
+    assert "no project specified." in result.stderr
+    assert store.get_session(session.id)["graph_synced"] == 1
+    assert (tmp_path / "graph.json").exists()
