@@ -54,8 +54,9 @@ from the merged pull requests and the v0.1.0 tag.
 - Session snapshots keep the original turns (#8) and decision references (#9).
 - Tool-less phases carry a guardrail in the prompt: the model has no tools,
   and a reply that still looks like tool use is marked unverified and left
-  out of the `close --summarize` input; the default close snapshot stays
-  verbatim (SPEC-001 INV-001-13, DECISION-006; #6, #28).
+  out of the `close --summarize` input; the default close snapshot applies no
+  unverified-turn filter and keeps its decision lines and last two conversation
+  turns verbatim (SPEC-001 INV-001-13, DECISION-006; #6, #28, #86).
 - `close` warns on stderr (`warning: session graph not updated: …`) and
   still exits 0 when the graph store cannot be opened or a graph write
   fails; the session stays closed in SQLite (V-ENG-004-01, #31).
