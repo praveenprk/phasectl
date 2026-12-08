@@ -16,36 +16,56 @@
 | ID | Standard | Severity | Status |
 |----|----------|----------|--------|
 | V-ENG-002-01 | ENG-STD-002 §1.1 | HIGH | OPEN |
-| V-ENG-004-01 | ENG-STD-004 §4.1 | HIGH | OPEN |
+| V-ENG-004-01 | ENG-STD-004 §4.1 | HIGH | RESOLVED |
 | V-ENG-004-02 | ENG-STD-004 §6.1 | HIGH | RESOLVED |
 | V-ENG-005-01 | ENG-STD-005 §1, §2.2 | HIGH | RESOLVED |
 | V-ENG-006-01 | ENG-STD-006 §1 | HIGH | RESOLVED |
-| V-ENG-005-02 | ENG-STD-005 §1.3 | HIGH (proposed) | OPEN |
-| V-ENG-002-02 | ENG-STD-002 §1.1, §4.1 | CRITICAL (proposed) | OPEN |
+| V-ENG-005-02 | ENG-STD-005 §1.3 | HIGH (proposed) | RESOLVED |
+| V-ENG-002-02 | ENG-STD-002 §1.1, §4.1 | CRITICAL (proposed) | RESOLVED |
 | V-ENG-006-02 | ENG-STD-006 §2.4 | HIGH (proposed) | RESOLVED |
 | V-ENG-004-03 | ENG-STD-004 §0, §6.1 | HIGH | RESOLVED |
 | V-ENG-008-01 | ENG-STD-008 security | HIGH | RESOLVED |
+| V-ENG-008-06 | ENG-STD-008 changelog | HIGH | RESOLVED |
+| V-ENG-005-03 | ENG-STD-005 §5.1 | HIGH | OPEN |
 
 ---
 
 ### V-ENG-002-01
 SPEC says : ENG-STD-002 §1.1 — "All work passes through five gates, in order." A SPEC precedes TEST and BUILD.
-Code does : No RFC or SPEC exists for any shipped behaviour. Design lives in docs/internal/DESIGN.md and ARCHITECTURE.md, which are not gated specs with falsifiable invariants.
+Code does : Six shipped commands have DRAFT backfill SPECs: close (SPEC-001), start (SPEC-002),
+            chat (SPEC-003), status (SPEC-004), switch (SPEC-005), and check (SPEC-006).
+            The remaining commands without SPECs are graph, index, loose, query, auth set,
+            auth status, and auth remove. They describe current behaviour; the original design
+            lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed).
 Severity  : HIGH
-Impact    : Tests (tests/test_*_v0.py) have no SPEC invariants to trace to. A behaviour change cannot be checked against a contract.
-Fix       : Backfill (ENG-STD-002 §4.1): write an RFC and SPEC per command surface, honestly describing current behaviour. Start with `close` (session snapshot + graph), then `start`/resume. Then map existing tests to INV ids.
+Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
+            RFC-001; only SPEC-004..006 say "RFC: none". In SPEC-004..006,
+            INV-004-01, INV-004-04, INV-004-05 and INV-004-06 are verified
+            only by the field test. INV-004-02, INV-004-03, INV-004-07,
+            INV-004-08 and INV-004-09 have focused
+            tests in tests/test_spec004_status.py; INV-004-08 observes SQLite
+            rows and stubs the graph write function. Remaining gaps leave
+            behaviour without adequate test evidence. A behaviour change
+            cannot yet be checked against a fully gated contract.
+Fix       : Backfill SPECs for the remaining commands, then close the six DRAFT SPECs through the
+            required gates and map the remaining tests to INV ids. Remaining
+            test gaps: INV-004-01, INV-004-04, INV-004-05, INV-004-06.
+            INV-006-01 now has a focused guard test in
+            tests/test_spec006_check.py. The backfills describe current behaviour;
+            they do not replace the RFC/SPEC gates for future changes.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
 
 ### V-ENG-004-01
 SPEC says : ENG-STD-004 §4.1 — "Errors MUST NOT be silently swallowed." ENG-P-08 — fail closed.
-Code does : src/phasectl/api.py:108-112 `_get_graph_store` catches every `Exception` and returns None. `persist_session_graph` then returns silently. `phasectl close` reports success while the graph was never updated.
+Code does : src/phasectl/api.py:100-138 `persist_session_graph` catches graph open, write and close failures and warns on stderr (#31, INV-001-12). `phasectl close` still reports success once SQLite holds the session, so the graph can stay partial, with no retry or reconciliation.
 Severity  : HIGH
 Impact    : The session graph silently diverges from SQLite. `phasectl graph` under-reports linked RFCs and DECISIONs without any signal.
-Fix       : Per docs/internal/DECISION-CONTINUITY-FOLLOWUPS.md: define failure reporting and reconciliation before changing persistence order. A minimum first step is to report the failure on stderr with a non-zero exit, or a warning, and leave SQLite as the source record.
+Fix       : `close` commits to SQLite before the graph write and the two share no transaction, so a graph failure after the commit leaves the graph partial, and re-running `close` cannot recover a closed session. Reversing the order only inverts the failure window, and a killed process can leave either partial state. So define failure reporting and a retry, reconciliation or compensation strategy before changing persistence order. The original SQLite turns stay the source record for rebuilding the graph. A minimum first step is to report the failure on stderr with a non-zero exit, or a warning, and leave SQLite as the source record.
 When      : With the `close` SPEC (V-ENG-002-01).
-Status    : OPEN
+Done      : #31: close warns on stderr when the graph update fails (INV-001-12, Q-003). Q-004: close marks a session graph-synced only after a successful graph write, every command retries unsynced closed sessions, and `graph --rebuild [SESSION]` reconciles on demand, all rebuilt from SQLite as the source record. `close` also stores the deterministic snapshot it linked from, so a rebuild links the same RFCs and DECISIONs even under `--summarize`. Tests: tests/test_q004_graph_synced.py.
+Status    : RESOLVED — 2026-12-05, this change (PR #63)
 Anchor    : DECISION-001
 
 ### V-ENG-004-02
@@ -53,7 +73,7 @@ SPEC says : ENG-STD-004 §6.1 — "Each project MUST pin one formatter and one l
 Code does : No formatter or linter is configured in pyproject.toml. There is no CI (.github/ absent), so tests and checks run only by hand.
 Severity  : HIGH
 Impact    : Style and test regressions are caught only if someone remembers to run them.
-Fix       : ruff 0.17.5 pinned as the formatter and linter (pyproject.toml, explicit rule set E4, E7, E9, F, I). .github/workflows/ci.yml runs `ruff check`, `ruff format --check`, `python -m pytest` on Python 3.11 and 3.13, and `scripts/hooks/test`. The ruleset `main-branch-integrity` requires all of them.
+Fix       : ruff 0.17.6 pinned as the formatter and linter (pyproject.toml, explicit rule set E4, E7, E9, F, I). .github/workflows/ci.yml runs `ruff check`, `ruff format --check`, `python -m pytest` on Python 3.11 and 3.13, and `scripts/hooks/test`. The ruleset `main-branch-integrity` requires all of them.
 When      : 2026-11-16
 Status    : RESOLVED
 Anchor    : DECISION-001
@@ -70,7 +90,7 @@ Anchor    : DECISION-001
 
 ### V-ENG-006-01
 SPEC says : ENG-STD-006 §1 — every project MUST keep DECISIONS, VIOLATIONS, and an ICS.
-Code does : None existed. One follow-up note lived in docs/internal/DECISION-CONTINUITY-FOLLOWUPS.md.
+Code does : None existed. One follow-up note lived in docs/internal/DECISION-CONTINUITY-FOLLOWUPS.md (since folded into V-ENG-004-01).
 Severity  : HIGH
 Impact    : Decisions and known defects are not discoverable from one place.
 Fix       : Create docs/DECISIONS.md (with backfilled DECISION-002..005), this register, and docs/conformance/phasectl-ICS.md.
@@ -95,7 +115,7 @@ Severity  : CRITICAL (per §4.1; proposed, governor to confirm)
 Impact    : The PRIOR_DECISIONS guarantees (verbatim, labelled historical, no model call, explicit when empty) are tested but not specified. They can change without a contract to check against.
 Fix       : Backfill: the `start` SPEC (V-ENG-002-01 order: close, then start) states the PRIOR_DECISIONS behaviour as invariants, and the existing tests map to them.
 When      : With the close/start SPECs (V-ENG-002-01).
-Status    : OPEN
+Status    : RESOLVED — SPEC-002 states the PRIOR_DECISIONS behaviour as invariants (INV-002-01..05: no model call by default, verbatim and deduplicated, labelled historical, not derived from the final summary, explicit when empty) and the tests map to them: tests/test_prior_decisions_v0.py is cited from SPEC-002 INV-002-01, -02 and -04, and from SPEC-003 INV-003-05 (PRs #13, #30)
 Anchor    : DECISION-001
 
 
@@ -115,7 +135,7 @@ Severity  : HIGH
 Impact    : Shell defects and style drift in the field-test runner are caught only by hand.
 Fix       : Pin shellcheck and shfmt (dev extras), run both on phasectl's own shell in CI, fix the findings. scripts/hooks/ is vendored from eng-principles 74e7e76 and is not edited here: its lint and format belong upstream (shellcheck 0.11.0 reports SC2034 at scripts/hooks/pre-push:32).
 When      : 2026-11-23
-Status    : RESOLVED — shellcheck 0.11.0.1 (shellcheck-py) and shfmt 3.14.1 (shfmt-py 4.2.0) pinned in pyproject.toml; .github/workflows/ci.yml job `shell-lint` runs both on scripts/field-test.sh; SC1007 fixed (`CDPATH=''`) and the file formatted (shfmt -i 4 -ci -sr, eng-principles' flags). SC2034 in the vendored pre-push is reported upstream and fixed in eng-principles PR #21 (open); re-vendoring after it merges is a separate phasectl change. Making `shell-lint` a required check is a ruleset change for the governor (ENG-STD-005 §2.2); until then CI runs it on every PR without blocking merge
+Status    : RESOLVED — shellcheck 0.11.0.1 (shellcheck-py) and shfmt 3.14.1 (shfmt-py 4.2.0) pinned in pyproject.toml; .github/workflows/ci.yml job `shell-lint` runs both on scripts/field-test.sh; SC1007 fixed (`CDPATH=''`) and the file formatted (shfmt -i 4 -ci -sr, eng-principles' flags). SC2034 in the vendored pre-push is reported upstream and fixed in eng-principles PR #21 (merged as 8ac97b3); re-vendoring now that it has merged is a separate phasectl change. Making `shell-lint` a required check is a ruleset change for the governor (ENG-STD-005 §2.2); until then CI runs it on every PR without blocking merge
 Anchor    : DECISION-001
 
 ### V-ENG-008-01
@@ -126,4 +146,24 @@ Impact    : A reporter may open a public issue and disclose a vulnerability befo
 Fix       : SECURITY.md: private vulnerability reporting first, the maintainer's email as fallback (as factory-protocol), scope and response time.
 When      : 2026-11-25
 Status    : RESOLVED — SECURITY.md added in this change
+Anchor    : DECISION-001
+
+### V-ENG-008-06
+SPEC says : ENG-STD-008 check `changelog` (MUST; Keep a Changelog 1.1.0, OpenSSF Best Practices release_notes) — a CHANGELOG.
+Code does : No CHANGELOG.md. Changes since v0.1.0 are only in commit and pull request history.
+Severity  : HIGH (audit: OpenSSF BP MUST release_notes)
+Impact    : Users cannot see what changed between releases without reading git history.
+Fix       : CHANGELOG.md in Keep a Changelog format, backfilled from v0.1.0 (2026-08-02) and merged pull requests #2–#24.
+When      : 2026-11-26
+Status    : RESOLVED — CHANGELOG.md added in this change
+Anchor    : DECISION-001
+
+### V-ENG-005-03
+SPEC says : ENG-STD-005 §5.1 (eng-principles audit check `signed`, MUST; OpenSSF Scorecard Signed-Releases) — the latest release tag is signed.
+Code does : The only tag, v0.1.0, is annotated but not signed. 0.2.0 (CHANGELOG, pyproject.toml) was never tagged.
+Severity  : HIGH (audit: OpenSSF Scorecard Signed-Releases, High)
+Impact    : A user cannot verify that a release came from the maintainer.
+Fix       : Release 0.2.0 as an SSH-signed tag on `stable`, cut by the governor after main is merged to stable. This change only prepares the CHANGELOG (0.2.0 dated 2026-12-08, the Unreleased Q-004 entries folded in); it does not tag.
+When      : 2026-12-08
+Status    : OPEN — resolved when the signed v0.2.0 tag exists on stable
 Anchor    : DECISION-001

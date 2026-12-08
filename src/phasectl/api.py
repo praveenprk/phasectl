@@ -1,7 +1,14 @@
+import sys
+
 from .config import get_graph_path
 from .graph import GraphStore, extract_decision_references
 from .provider import DEFAULT_COMPRESS_PROMPT, get_provider
 from .tools import ToolExecutor
+
+_TOOLLESS_PHASE_GUARDRAIL = (
+    "\n\nYou have no tools in this phase. Do not write command output, file contents, "
+    "tool calls, or anything that looks like tool use; say what you would check instead."
+)
 
 
 def chat(
@@ -22,6 +29,9 @@ def chat(
     tool_executor = ToolExecutor(project=project)
     tools = tool_executor.get_tools_for_phase(phase_config.name, app_config)
     tools_available = len(tools)
+    system_prompt = phase_config.system_prompt
+    if not tools:
+        system_prompt += _TOOLLESS_PHASE_GUARDRAIL
 
     try:
         round_ix = 0
@@ -29,7 +39,7 @@ def chat(
             if on_round is not None:
                 on_round(round_ix, tools_available)
             text, tool_calls = provider.chat(
-                system=phase_config.system_prompt,
+                system=system_prompt,
                 messages=messages,
                 tools=tools if tools else None,
                 temperature=phase_config.temperature,
@@ -93,27 +103,41 @@ def persist_session_graph(
     summary: str,
     created_at: str,
     app_config: dict,
-) -> None:
-    store = _get_graph_store(app_config)
-    if not store:
-        return
-
-    store.save_session_node(session_id, project, created_at)
-
-    rfcs, decisions = extract_rfcs_and_decisions(summary)
-    for rfc_id in rfcs:
-        store.save_rfc(rfc_id, project, "in-progress", "")
-        store.link_session_rfc(session_id, rfc_id)
-
-    for decision_id in decisions:
-        store.save_decision(decision_id, project, "")
-        store.link_session_decision(session_id, decision_id)
-
-    store.close()
-
-
-def _get_graph_store(app_config: dict) -> GraphStore | None:
+) -> bool:
+    store = None
+    success = False
     try:
-        return GraphStore(str(get_graph_path(app_config)))
-    except Exception:
-        return None
+        store = _get_graph_store(app_config)
+        store.save_session_node(session_id, project, created_at)
+
+        rfcs, decisions = extract_rfcs_and_decisions(summary)
+        for rfc_id in rfcs:
+            store.save_rfc(rfc_id, project, "in-progress", "")
+            store.link_session_rfc(session_id, rfc_id)
+
+        for decision_id in decisions:
+            store.save_decision(decision_id, project, "")
+            store.link_session_decision(session_id, decision_id)
+        success = True
+    except Exception as e:
+        print(
+            f"warning: session graph not updated: {type(e).__name__}: {e}",
+            file=sys.stderr,
+        )
+        success = False
+    finally:
+        if store is not None:
+            try:
+                store.close()
+            except Exception as e:
+                if success:
+                    print(
+                        f"warning: session graph not updated: {type(e).__name__}: {e}",
+                        file=sys.stderr,
+                    )
+                success = False
+    return success
+
+
+def _get_graph_store(app_config: dict) -> GraphStore:
+    return GraphStore(str(get_graph_path(app_config)))

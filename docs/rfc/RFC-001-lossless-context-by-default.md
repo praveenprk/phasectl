@@ -1,10 +1,9 @@
 # RFC-001 — Lossless context by default
-Status: OPEN (no open questions; closes on governor approval) · Date: 2026-11-08
+Status: ACCEPTED (governor, 2026-12-03; option 3, recorded as DECISION-006) · Date: 2026-11-08
 
 ## Problem
 
-phasectl's value is continuity and authority across sessions (DECISION-005,
-docs/internal/DESIGN.md). Today, four steps on the default path ask a model
+phasectl's value is continuity and authority across sessions (DECISION-005). Today, four steps on the default path ask a model
 to rewrite context before the next session or the next request sees it:
 
 | Step | Where | What a model rewrites |
@@ -27,11 +26,10 @@ it may lose signal.
 
 ## New contract, or more detail on an existing one?
 
-New contract. No SPEC exists for `close`, `start` or `chat` (V-ENG-002-01).
-This RFC sets the rule; SPEC-001 (`close`), SPEC-002 (`start`) and SPEC-003
-(`chat` context assembly) state it as invariants. They also backfill the
-shipped behaviour they keep, including PR #11's PRIOR_DECISIONS
-(V-ENG-002-02).
+New contract (V-ENG-002-01). This RFC sets the rule; SPEC-001 (`close`),
+SPEC-002 (`start`) and SPEC-003 (`chat` context assembly) state it as
+invariants. They also backfill the shipped behaviour they keep, including
+PR #11's PRIOR_DECISIONS (V-ENG-002-02).
 
 ## Options considered
 

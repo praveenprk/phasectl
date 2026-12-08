@@ -72,6 +72,9 @@ from .session import close_session, load_prior_session, open_session
 from .store import SQLiteStore
 from .tools import ToolExecutor
 
+_UNVERIFIED_TOOL_USE_ORIGIN = "assistant_unverified_tool_use"
+_TOOL_USE_MARKERS = ("<tool_call>", "<tool_response>", "<function_calls>", "<invoke")
+
 
 def _provider_label(config: dict) -> str:
     p = config.get("provider") or {}
@@ -176,6 +179,8 @@ def main(
         _CLI_OVERRIDES["backend"] = backend
     if api_base is not None:
         _CLI_OVERRIDES["api_base"] = api_base
+    if not version:
+        _retry_unsynced_graphs()
 
 
 def _diag(msg: str, quiet: bool = False) -> None:
@@ -376,6 +381,42 @@ def _get_store(config: dict) -> SQLiteStore:
     raw = config["storage"]["db_path"]
     db = raw if raw else str(get_db_path())
     return SQLiteStore(db)
+
+
+def _rebuild_session_graph(store: SQLiteStore, session: dict, config: dict) -> bool:
+    if not session or not session.get("closed_at"):
+        return False
+    graph_summary = session.get("graph_summary")
+    if not graph_summary:
+        turns = store.get_turns(session["id"])
+        graph_summary = (
+            build_snapshot(session["id"], turns)
+            if turns
+            else (session.get("final_summary") or "")
+        )
+    if persist_session_graph(
+        session["id"],
+        session["project"],
+        graph_summary,
+        session["created_at"],
+        config,
+    ):
+        store.mark_graph_synced(session["id"])
+        return True
+    return False
+
+
+def _retry_unsynced_graphs() -> None:
+    try:
+        config = _load_config()
+        store = _get_store(config)
+        for session in store.unsynced_closed_sessions():
+            _rebuild_session_graph(store, session, config)
+    except Exception as e:
+        print(
+            f"warning: session graph not updated: {type(e).__name__}: {e}",
+            file=sys.stderr,
+        )
 
 
 def _derive_current_phase(store: SQLiteStore, session_data: dict) -> str:
@@ -830,13 +871,17 @@ def chat(
 
     progress.step("receiving response...")
 
+    origin = "assistant"
+    if not _tools_available and any(marker in response for marker in _TOOL_USE_MARKERS):
+        origin = _UNVERIFIED_TOOL_USE_ORIGIN
+
     store.add_turn(
         session_id=session_data["id"],
         phase=current_phase,
         role="assistant",
         content=response,
         token_estimate=estimate_tokens(response),
-        origin="assistant",
+        origin=origin,
     )
 
     all_turns = store.get_turns(session_data["id"])
@@ -940,12 +985,20 @@ def close(
 
     if summarize:
         _warn("warning: snapshot summary may cause signal loss due to compression")
+        summary_turns = [
+            turn for turn in turns if turn.get("origin") != _UNVERIFIED_TOOL_USE_ORIGIN
+        ]
+        excluded = len(turns) - len(summary_turns)
         turns_text = (
-            "\n\n".join(f"[{t['phase']}][{t['role']}]: {t['content']}" for t in turns)
+            "\n\n".join(
+                f"[{t['phase']}][{t['role']}]: {t['content']}" for t in summary_turns
+            )
             or "No turns in this session."
         )
+        if excluded:
+            turns_text += f"\n\n{excluded} turns were excluded as unverified."
         progress.step(
-            f"summarizing {len(turns)} turns via {_compression_label(config)}..."
+            f"summarizing {len(summary_turns)} turns via {_compression_label(config)}..."
         )
         try:
             model_summary = api_compress(
@@ -963,15 +1016,18 @@ def close(
     total_tokens = sum(t["token_estimate"] for t in all_turns)
 
     progress.step("storing session snapshot...")
-    close_session(store, session_data["id"], current_phase, summary, total_tokens)
+    close_session(
+        store, session_data["id"], current_phase, summary, total_tokens, snapshot
+    )
 
     rfcs, decisions = extract_rfcs_and_decisions(snapshot)
     progress.step(
         f"updating graph ({len(rfcs)} RFCs, {len(decisions)} DECISIONs linked)..."
     )
-    persist_session_graph(
+    if persist_session_graph(
         session_data["id"], project, snapshot, session_data["created_at"], config
-    )
+    ):
+        store.mark_graph_synced(session_data["id"])
 
     progress.done()
     print(f"{session_data['id'][:8]} {len(turns)}→1 {total_tokens}t")
@@ -1334,6 +1390,12 @@ def graph(
         False, "--json", help="Emit the graph as a JSON {sessions: [...]} document."
     ),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Reserved."),
+    rebuild: bool = typer.Option(
+        False, "--rebuild", help="Rebuild graph data from SQLite."
+    ),
+    session: str = typer.Argument(
+        None, help="Session ID to rebuild; defaults to all closed sessions."
+    ),
 ):
     """Show closed sessions with their linked RFCs and DECISIONs.
 
@@ -1347,6 +1409,31 @@ def graph(
     from .graph import GraphStore
 
     config = _load_config()
+    if rebuild:
+        db_store = _get_store(config)
+        try:
+            if session:
+                item = db_store.get_session(session)
+                if item is None:
+                    print(f"Session not found: {session}", file=sys.stderr)
+                    raise typer.Exit(1)
+                if not item.get("closed_at"):
+                    print(
+                        f"Session {session} is not closed; only closed sessions can be rebuilt.",
+                        file=sys.stderr,
+                    )
+                    raise typer.Exit(1)
+                sessions = [item]
+            else:
+                sessions = db_store.closed_sessions()
+            success = True
+            for item in sessions:
+                success = _rebuild_session_graph(db_store, item, config) and success
+            if not success:
+                raise typer.Exit(1)
+            return
+        finally:
+            db_store.conn.close()
     project = _resolve_project(project, config)
     graph_path = get_graph_path(config)
 

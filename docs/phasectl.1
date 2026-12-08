@@ -1,4 +1,4 @@
-.TH PHASECTL 1 "August 2026" "phasectl 0.1.0" "User Commands"
+.TH PHASECTL 1 "December 2026" "phasectl 0.2.0" "User Commands"
 .SH NAME
 phasectl \- cognitive-mode manager for engineering sessions
 .SH SYNOPSIS
@@ -16,7 +16,9 @@ runs a sequence of LLM API calls under a named
 system prompt, temperature, and token budget. Turns are persisted to a local
 SQLite database; when a session is closed, a deterministic snapshot is built
 from them (no model call) and linked in a JSON-backed graph. Symbol lookup for the impl and
-validate phases is delegated to an external MCP-speaking indexer over stdio.
+validate phases shells out to the plain indexer binary configured in
+.IR tools.indexer_command ,
+invoked as a subprocess \(em no server, no protocol handshake.
 The LLM backend (anthropic, openai, ollama, openrouter, or a custom
 OpenAI-compatible endpoint) is chosen in
 .IR config.toml ,
@@ -80,7 +82,12 @@ context and warns that this may cause signal loss due to compression.
 [\fB--compress\fR]
 [\fB--quiet\fR]
 .PP
-Send a message under the current phase's system prompt.
+Send a message under the current phase's system prompt. In a phase
+without tools that prompt also carries a guardrail: the model has no
+tools, and a reply that still looks like tool use or command output is
+stored unverified and left out of the snapshot
+.B close
+writes.
 Nothing is compressed by default: when the running token estimate exceeds
 the phase budget, every turn is still sent and a warning is printed. With
 .BR --compress ,
@@ -89,10 +96,10 @@ first (system turns never are), with a signal-loss warning. In the
 .B impl
 and
 .B validate
-phases the model may call whatever tools the configured MCP server exposes
-via
-.BR tools/list ;
-the tool loop runs until the model produces a plain-text reply.
+phases the model may call the
+.B search_symbols
+tool, which shells out to the configured indexer binary; the tool loop
+runs until the model produces a plain-text reply.
 .SS switch
 .B phasectl switch --phase
 \fINAME\fR
@@ -119,6 +126,12 @@ or
 .B DECISION-<n>
 tokens found in it are linked into
 .IR ~/.config/phasectl/graph.json .
+If that store cannot be opened, written, or closed, the session is still
+closed and
+.B close
+exits 0 after printing
+.RB \(oq "warning: session graph not updated: <error>" \(cq
+on stderr.
 Prints
 .RI < session-id >
 .RI < turns >\(->1
@@ -149,11 +162,9 @@ and (when no session is active)
 [\fB--quiet\fR]
 .PP
 Resolve the indexer binary from
-.RI [tools].mcp_command
-(first token, e.g.
-.B jcodemunch-mcp
-from
-.RB \(oq "jcodemunch-mcp serve" \(cq)
+.RI [tools].indexer_command
+(first token; the default is
+.BR codegraph )
 and invoke
 .RI \(oq< binary "> index <" abs_path >\(cq
 as a subprocess. The resolved absolute path is stored at
@@ -167,10 +178,11 @@ to re-index the stored path. First-time indexing requires
 .BR --path .
 .PP
 .B --register-only
-stores the path in config without invoking any indexer, for MCP servers
-that handle indexing externally. If the configured binary has no
-.B index
-subcommand, phasectl prints a hint to run
+stores the path in config without invoking any indexer, for indexers
+that handle indexing externally. If no binary is configured, or the
+configured one is not on
+.BR PATH ,
+phasectl prints a hint to install it or pass
 .B --register-only
 instead.
 .PP
@@ -226,7 +238,7 @@ top line (requires the API key); all other output is offline.
 [\fB--project\fR \fINAME\fR]
 [\fB--json\fR]
 .PP
-Smoke-test every subsystem: config, auth, db, phases, index, mcp, git.
+Smoke-test every subsystem: config, auth, db, phases, index, indexer, git.
 No LLM calls; no API key required. Each row is one of:
 .B \(oq\(cq
 (configured and working),
@@ -235,8 +247,8 @@ No LLM calls; no API key required. Each row is one of:
 key with a key-requiring backend, or no stored index path for the
 project), or
 .B \(oq\(dg\(cq
-(broken \(em a configured subsystem that failed, e.g. a corrupt DB or an
-unreachable MCP server). Exit 0 unless any row is broken.
+(broken \(em a configured subsystem that failed, e.g. a corrupt DB or a
+missing indexer binary). Exit 0 unless any row is broken.
 .SS auth set
 .B phasectl auth set
 .PP
@@ -299,7 +311,7 @@ path = ""               # empty = ~/.config/phasectl/graph.json
 projects_dir = ""       # override the auto-detected coding-agent transcript dir
 
 [tools]
-mcp_command = "jcodemunch-mcp serve"   # spawned for indexing and code-lookup tools
+indexer_command = "codegraph"   # plain binary; change to swap indexers
 
 [projects.myproject]
 index_path = "/abs/path/to/myproject"   # written by 'phasectl index'

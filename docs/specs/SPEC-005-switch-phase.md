@@ -1,0 +1,20 @@
+# SPEC-005 — `switch`: change the active session phase
+RFC: none (backfill, ENG-STD-002 §4.1; V-ENG-002-01) · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
+
+## Contract (ENG-STD-003 §6)
+Accepts    : `phasectl switch --phase PH [--quiet|-q]`.
+Guarantees : Loads the CLI configuration and opens the SQLite store, then resolves the project using the configured default or current working directory. Looks up the newest session for that project whose `closed_at` is NULL. When one exists and `PH` resolves to a phase, updates that session's `closing_phase` to `PH` in SQLite and commits. The switch handler itself writes no turn, graph record, or project file. Exception: the command-entry graph retry runs before the handler on every invocation except `--version`, opens the SQLite store, and may rebuild the graph of an unsynced closed session. On success, stdout is empty; stderr reports `Switched to PH. Budget: N tokens.` followed by `[PH] ` and the first 150 characters of the phase system prompt and `...`; `--quiet`/`-q` suppresses this confirmation. Success exits 0.
+Refuses    : No active session → stderr `No active session. Run 'phasectl start' first.`, exit 3; the switch handler makes no session update or turn/graph write. Unknown phase → stderr `Phase 'PH' not found. Available phases: <comma-separated sorted phase names>`, exit 1; the switch handler makes no session update or turn/graph write. Exception: the command-entry graph retry runs before the handler on every invocation except `--version`, opens the SQLite store, and may rebuild the graph of an unsynced closed session before the handler runs.
+
+## Invariants
+INV-005-01 — When an active session exists for the resolved project and `PH` resolves, `switch` MUST set that session's `closing_phase` to `PH` in SQLite. Verified by: tests/test_spec005_switch.py::test_inv_005_01_02_success_persists_phase_without_turns_or_graph
+INV-005-02 — The switch handler MUST NOT add or alter turns, close the session, or write a graph record. Exception: the command-entry graph retry may write a graph record before the handler runs. Verified by: tests/test_spec005_switch.py::test_inv_005_01_02_success_persists_phase_without_turns_or_graph; tests/test_spec005_switch.py::test_inv_005_02_command_entry_retry_may_write_graph
+INV-005-03 — With no active session for the resolved project, `switch` MUST print the stated refusal on stderr, exit 3, and MUST NOT update a session. Verified by: tests/test_spec005_switch.py::test_inv_005_03_no_active_session_refuses_without_update; tests/test_spec005_switch.py::test_inv_005_03_closed_session_closing_phase_is_unchanged
+INV-005-04 — With an unknown phase, `switch` MUST print the stated refusal and sorted available phase names on stderr, exit 1, and MUST NOT update a session. Verified by: tests/test_spec005_switch.py::test_inv_005_04_unknown_phase_refuses_with_sorted_names_without_update
+INV-005-05 — A successful switch MUST print the phase name, token budget, and first 150 characters of the system prompt with an ellipsis to stderr; `--quiet`/`-q` MUST suppress that confirmation. Verified by: tests/test_spec005_switch.py::test_inv_005_05_success_confirmation_reports_phase_budget_and_prompt; tests/test_spec005_switch.py::test_inv_005_05_quiet_suppresses_success_confirmation; tests/test_spec005_switch.py::test_inv_005_05_short_quiet_suppresses_success_confirmation
+
+## Open points
+- Opening the SQLite store initializes or migrates its schema before the command determines whether a session is active or the phase name is valid; those setup writes can occur on refusal.
+- The command-entry graph retry can rebuild the graph of an unsynced closed session before the switch handler runs.
+- The command stores the switched-to phase in the session's `closing_phase` column even though the session remains active.
+- Configuration loading can create the config directory and default config file before either refusal.
