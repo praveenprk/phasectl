@@ -4,7 +4,7 @@ RFC: none (backfill, ENG-STD-002 §4.1; V-ENG-002-01) · Status: DRAFT · Qualit
 ## Contract (ENG-STD-003 §6)
 Accepts    : `phasectl switch --phase PH [--quiet|-q]`.
 Guarantees : Loads the CLI configuration and opens the SQLite store, then resolves the project using the configured default or current working directory. Looks up the newest session for that project whose `closed_at` is NULL. When one exists and `PH` resolves to a phase, updates that session's `closing_phase` to `PH` in SQLite and commits. No turn, graph record, or project file is written by the switch command. On success, stdout is empty; stderr reports `Switched to PH. Budget: N tokens.` followed by `[PH] ` and the first 150 characters of the phase system prompt and `...`; `--quiet`/`-q` suppresses this confirmation. Success exits 0.
-Refuses    : No active session → stderr `No active session. Run 'phasectl start' first.`, exit 3; no session update or turn/graph write. Unknown phase → stderr `Phase 'PH' not found. Available phases: <comma-separated sorted phase names>`, exit 1; no session update or turn/graph write.
+Refuses    : No active session → stderr `No active session. Run 'phasectl start' first.`, exit 3; the switch handler makes no session update or turn/graph write. Unknown phase → stderr `Phase 'PH' not found. Available phases: <comma-separated sorted phase names>`, exit 1; the switch handler makes no session update or turn/graph write. Exception: the command-entry graph retry runs before the handler on every invocation except `--version`, opens the SQLite store, and may rebuild the graph of an unsynced closed session before the handler runs.
 
 ## Invariants
 INV-005-01 — When an active session exists for the resolved project and `PH` resolves, `switch` MUST set that session's `closing_phase` to `PH` in SQLite. Verified by: tests/test_spec005_switch.py::test_inv_005_01_02_success_persists_phase_without_turns_or_graph
@@ -15,5 +15,6 @@ INV-005-05 — A successful switch MUST print the phase name, token budget, and 
 
 ## Open points
 - Opening the SQLite store initializes or migrates its schema before the command determines whether a session is active or the phase name is valid; those setup writes can occur on refusal.
+- The command-entry graph retry can rebuild the graph of an unsynced closed session before the switch handler runs.
 - The command stores the switched-to phase in the session's `closing_phase` column even though the session remains active.
 - Configuration loading can create the config directory and default config file before either refusal.

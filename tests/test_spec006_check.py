@@ -7,6 +7,7 @@ import pytest
 from typer.testing import CliRunner
 
 from phasectl import api, cli, graph, provider
+from phasectl.store import SQLiteStore
 
 INFER_PROJECT_FROM_CWD = cli._infer_project_from_cwd
 
@@ -92,6 +93,37 @@ def test_check_does_not_make_api_request_or_write_graph(check_env, monkeypatch):
 
     assert result.exit_code == 0
     assert graph_writes == []
+
+
+def test_inv_006_01_command_entry_retry_may_write_graph(
+    check_env, monkeypatch, tmp_path
+):
+    runner, _, _ = check_env
+    config = {
+        "defaults": {"project": "project"},
+        "storage": {"db_path": str(tmp_path / "sessions.db")},
+        "graph": {"path": str(tmp_path / "graph.json")},
+    }
+    monkeypatch.setattr(cli, "_load_config", lambda: config)
+    store = SQLiteStore(config["storage"]["db_path"])
+    store.create_session("closed", "project", "design", "2026-01-01T00:00:00")
+    store.close_session("closed", "design", "RFC-12 DECISION-3", 0)
+    assert store.unsynced_closed_sessions()
+
+    real_persist = api.persist_session_graph
+    writes = []
+
+    def record_persist(*args, **kwargs):
+        writes.append(args[0])
+        return real_persist(*args, **kwargs)
+
+    monkeypatch.setattr(cli, "persist_session_graph", record_persist)
+    result = runner.invoke(cli.app, ["check", "--json"])
+
+    assert result.exit_code == 0
+    assert writes == ["closed"]
+    assert store.get_session("closed")["graph_synced"] == 1
+    assert "warning: session graph not updated" not in result.output
 
 
 @pytest.mark.parametrize(
