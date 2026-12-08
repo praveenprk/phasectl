@@ -26,6 +26,7 @@
 | V-ENG-004-03 | ENG-STD-004 §0, §6.1 | HIGH | RESOLVED |
 | V-ENG-008-01 | ENG-STD-008 security | HIGH | RESOLVED |
 | V-ENG-008-06 | ENG-STD-008 changelog | HIGH | RESOLVED |
+| V-ENG-005-03 | ENG-STD-005 §5.1 | HIGH | OPEN |
 
 ---
 
@@ -155,4 +156,14 @@ Impact    : Users cannot see what changed between releases without reading git h
 Fix       : CHANGELOG.md in Keep a Changelog format, backfilled from v0.1.0 (2026-08-02) and merged pull requests #2–#24.
 When      : 2026-11-26
 Status    : RESOLVED — CHANGELOG.md added in this change
+Anchor    : DECISION-001
+
+### V-ENG-005-03
+SPEC says : ENG-STD-005 §5.1 (eng-principles audit check `signed`, MUST; OpenSSF Scorecard Signed-Releases) — the latest release tag is signed.
+Code does : The only tag, v0.1.0, is annotated but not signed. 0.2.0 (CHANGELOG, pyproject.toml) was never tagged.
+Severity  : HIGH (audit: OpenSSF Scorecard Signed-Releases, High)
+Impact    : A user cannot verify that a release came from the maintainer.
+Fix       : Release 0.2.0 as an SSH-signed tag on `stable`, cut by the governor after main is merged to stable. This change only prepares the CHANGELOG (0.2.0 dated 2026-12-08, the Unreleased Q-004 entries folded in); it does not tag.
+When      : 2026-12-08
+Status    : OPEN — resolved when the signed v0.2.0 tag exists on stable
 Anchor    : DECISION-001
