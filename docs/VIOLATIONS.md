@@ -165,9 +165,9 @@ Severity  : HIGH (audit: OpenSSF Scorecard Signed-Releases, High)
 Impact    : A user cannot verify that a release came from the maintainer.
 Fix       : Release 0.2.0 as an SSH-signed tag on `stable`, cut by the governor after main is merged to stable. This change only prepares the CHANGELOG (0.2.0 dated 2026-12-08, the Unreleased Q-004 entries folded in); it does not tag.
 When      : 2026-12-08
-Status    : RESOLVED — 2026-12-08, annotated tag v0.2.0 points to merge commit
-            8682972 on stable; its tag message names main commit 8705cad. The
-            message and tagged commit therefore differ. Per the provided metadata,
-            the tag is SSH-signed; this record makes no independent signature-
-            verification claim. Release published from the tagged commit.
+Status    : RESOLVED — 2026-12-08, SSH-signed annotated tag v0.2.0 on stable
+            merge commit 8682972 (#85), whose second parent is main 8705cad,
+            the commit the release record names. GitHub verifies the tag
+            signature (verified: true, reason: valid). Release published
+            from the tag.
 Anchor    : DECISION-001
