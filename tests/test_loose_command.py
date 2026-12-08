@@ -36,7 +36,7 @@ def loose_env(monkeypatch, tmp_path):
     return CliRunner(), repo, config
 
 
-def test_loose_help_exposes_options_and_defaults(loose_env):
+def test_loose_help_exposes_options_and_base_description(loose_env):
     runner, _, _ = loose_env
     result = runner.invoke(cli.app, ["loose", "--help"])
     help_text = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", result.stdout)
