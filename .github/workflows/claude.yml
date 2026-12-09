@@ -43,5 +43,5 @@ jobs:
             request changes, push, or edit anything.
           claude_args: |
             --model claude-haiku-5-5
-            --max-turns 12
+            --max-turns 25
             --allowedTools "Read,Grep,Glob,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
