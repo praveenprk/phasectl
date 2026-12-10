@@ -175,3 +175,18 @@ Risk    : An agent could claim an acceptance the governor never gave.
           given; the reviewing session checks it; the change is limited to
           recording it; and the governor can revert or supersede it.
 Status  : ACCEPTED (governor, 2026-11-26, by merging #27)
+
+---
+
+## DECISION-009 — Document field-test runner exit statuses
+
+Date    : 2026-12-11
+Refs    : ENG-DEC-011; scripts/field-test.sh
+Decision: The phasectl manual documents the field-test runner's usage,
+          validation, missing-Python, and propagated command/pytest exit
+          statuses separately from phasectl CLI exit codes.
+Reason  : Users need to distinguish runner failures from phasectl command
+          failures when diagnosing a field-test run.
+Risk    : Documentation can drift from the runner; keep its statuses aligned
+          with scripts/field-test.sh.
+Status  : ACCEPTED

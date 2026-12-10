@@ -423,6 +423,39 @@ or
 .B 4
 Query index unavailable or indexer error in
 .BR query .
+.SS Field-test runner
+.B scripts/field-test.sh
+uses separate exit statuses from the
+.B phasectl
+CLI:
+.TP
+.B 0
+Field test passed, or
+.B --help
+was requested.
+.TP
+.B 1
+Invalid repository/output validation, existing result files, or a failed
+field test. A pytest status is propagated unless the results file is absent,
+in which case the runner reports failure with status 1.
+.TP
+.B 2
+Invalid runner arguments, including a missing argument to
+.B --repo
+or
+.BR --output ,
+or no repository supplied through
+.B --repo
+or
+.BR PHASECTL_FIELD_REPO .
+.TP
+.B 127
+No Python executable was found on
+.BR PATH .
+.TP
+.B Other non-zero status
+The runner propagates the exit status from the command or pytest operation
+that fails before test execution completes.
 .SH EXAMPLES
 .PP
 First-time setup for a new project:
