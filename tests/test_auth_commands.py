@@ -28,6 +28,24 @@ def _invoke(command):
     return CliRunner().invoke(app, ["auth", *command])
 
 
+def test_environment_key_precedence_over_environment_and_stored_keys(
+    monkeypatch,
+):
+    monkeypatch.setenv("PHASECTL_API_KEY", "phasectl-environment-key")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "anthropic-environment-key")
+    monkeypatch.setattr(auth, "_has_security_cli", lambda: False)
+    monkeypatch.setattr(auth, "_has_secret_tool", lambda: False)
+    monkeypatch.setattr(auth, "_read_credentials_file", lambda: None)
+
+    assert auth.get_api_key() == "phasectl-environment-key"
+    assert auth.key_source() == "environment ($PHASECTL_API_KEY)"
+
+    monkeypatch.setattr(auth, "_has_security_cli", lambda: True)
+    monkeypatch.setattr(auth, "_keychain_get", lambda: "stored-key")
+    assert auth.get_api_key() == "phasectl-environment-key"
+    assert auth.key_source() == "environment ($PHASECTL_API_KEY)"
+
+
 def test_auth_set_uses_hidden_prompt_and_stores_without_echoing(auth_env, monkeypatch):
     prompted = []
     stored = []
