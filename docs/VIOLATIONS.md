@@ -64,7 +64,10 @@ Progress  : SPEC-007's register-only behavior is now pinned by
               unavailable indexer, launch exception, timeout, nonzero exit
               with stderr and without stderr, and successful output beginning
               with the refusal prefix (tests/test_spec009_query.py and
-              tests/test_spec009_query_errors.py).
+               tests/test_spec009_query_errors.py).
+              SPEC-008 records INV-008-01..08; tests cover display filtering/order,
+              missing-file JSON response, rebuild-all selection, and rebuild
+              failure warning/continuation. Other SPEC-008 open points remain.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
