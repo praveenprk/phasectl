@@ -12,9 +12,10 @@ INV-008-02 — Rebuilding an already-synced closed session MUST be idempotent: a
 INV-008-03 — A rebuild MUST use the session's stored close-time `graph_summary` snapshot rather than the stored `final_summary`, so a model-derived close summary MUST NOT add RFC or DECISION links that the snapshot did not reference. Verified by: tests/test_q004_graph_synced.py::test_rebuild_after_summarize_uses_the_close_snapshot
 INV-008-04 — `graph --rebuild` for an unknown session MUST print `Session not found: <session>` on stderr and exit 1. Verified by: tests/test_q004_graph_synced.py::test_graph_rebuild_unknown_session_reports_it
 INV-008-05 — `graph --rebuild` for an open session MUST print a message naming the session and stating that only closed sessions can be rebuilt, on stderr, and exit 1. Verified by: tests/test_q004_graph_synced.py::test_graph_rebuild_open_session_reports_it
+INV-008-06 — The display JSON MUST include only sessions matching the selected project, in descending `created_at` order; if the graph file is missing, it MUST return `{"sessions": []}`. Verified by: tests/test_spec008_graph.py::test_graph_json_filters_project_and_orders_sessions_descending, tests/test_spec008_graph.py::test_graph_json_for_missing_file_returns_empty_sessions
 
 ## Open points
-- The display path — project filtering, JSON and human output, the missing-graph-file message, the empty-graph message and session ordering — has no focused test; its behaviour is described from the source only.
+- The display path's project filtering, descending session ordering and missing-file JSON-empty response have focused tests (INV-008-06). JSON formatting beyond that response, human output, the empty-existing-graph response, the missing-file human message, and the graph query failure path remain without focused tests.
 - The `Graph query failed: <exception>` path and the treatment of a malformed or unreadable graph file as empty have no test.
 - `--rebuild` with no `SESSION` (rebuild every closed session) and the failure path where one rebuild returns false have no focused test.
 - `--quiet` is accepted but unused; the SPEC does not claim it suppresses or changes any output.
