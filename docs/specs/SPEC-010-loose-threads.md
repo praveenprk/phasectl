@@ -17,7 +17,8 @@ Refuses    : If no repository resolves, stderr receives `no repo: pass --path <d
 
 ## Open points
 - The project-resolution path's behavior when an explicit project's `index_path` is absent, and when neither a configured default nor cwd inference yields a usable project path, is untested. Add tests for each resolution branch.
-- Git subprocess timeout handling (five seconds), nonzero exits, missing Git, and the resulting empty/default collection values are untested. Tests need to stub or control subprocess execution.
+- Git being unavailable and the resulting empty/default collection values are untested. (Missing-Git handling remains open.)
+- Git subprocess timeouts and nonzero exits MUST use a five-second timeout and yield empty/default collection values. (`tests/test_loose_command.py::test_loose_collect_git_timeout_returns_empty_defaults_and_uses_five_second_timeout`, `tests/test_loose_command.py::test_loose_collect_git_nonzero_exit_returns_empty_defaults_and_uses_five_second_timeout`)
 - The details of each collected data shape and filter are untested: status/numstat path handling for uncommitted files; branch-ahead counts and last-commit fields; stash parsing; no-upstream and upstream-ahead branch records; and worktree flags/current-worktree detection.
 - Human rendering is untested, including the clean-repository sentence, coldest-first ordering, branch/stash/worktree rows, and how branches without an upstream are represented.
 - `--quiet` behavior is verified for non-clean human output only. The clean-repository sentence and progress output on stdout/stderr are untested.

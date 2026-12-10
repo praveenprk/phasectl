@@ -123,6 +123,60 @@ def test_loose_collect_without_any_base_has_no_unmerged_branches(loose_git_repo)
     assert result["unmerged"] == []
 
 
+def test_loose_collect_git_timeout_returns_empty_defaults_and_uses_five_second_timeout(
+    monkeypatch, tmp_path
+):
+    calls = []
+
+    def timeout_run(args, **kwargs):
+        calls.append(kwargs)
+        raise subprocess.TimeoutExpired(args, kwargs["timeout"])
+
+    monkeypatch.setattr(loose.subprocess, "run", timeout_run)
+
+    result = loose.collect(str(tmp_path))
+
+    assert calls
+    assert all(call["timeout"] == 5.0 for call in calls)
+    assert result == {
+        "repo": str(tmp_path),
+        "current_branch": None,
+        "base": None,
+        "uncommitted": {"dirty": False, "files": [], "count": 0},
+        "unmerged": [],
+        "stashes": [],
+        "unpushed": [],
+        "worktrees": [],
+    }
+
+
+def test_loose_collect_git_nonzero_exit_returns_empty_defaults_and_uses_five_second_timeout(
+    monkeypatch, tmp_path
+):
+    calls = []
+
+    def failed_run(args, **kwargs):
+        calls.append(kwargs)
+        return subprocess.CompletedProcess(args, returncode=1, stdout="", stderr="")
+
+    monkeypatch.setattr(loose.subprocess, "run", failed_run)
+
+    result = loose.collect(str(tmp_path))
+
+    assert calls
+    assert all(call["timeout"] == 5.0 for call in calls)
+    assert result == {
+        "repo": str(tmp_path),
+        "current_branch": None,
+        "base": None,
+        "uncommitted": {"dirty": False, "files": [], "count": 0},
+        "unmerged": [],
+        "stashes": [],
+        "unpushed": [],
+        "worktrees": [],
+    }
+
+
 def test_loose_help_exposes_options_and_base_description(loose_env):
     runner, _, _ = loose_env
     result = runner.invoke(cli.app, ["loose", "--help"])
