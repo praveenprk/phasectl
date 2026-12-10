@@ -3,7 +3,7 @@ import tomllib
 import pytest
 from typer.testing import CliRunner
 
-from phasectl import cli
+from phasectl import cli, config
 
 
 @pytest.fixture
@@ -12,7 +12,8 @@ def index_config(tmp_path, monkeypatch):
     config_dir.mkdir()
     config_file = config_dir / "config.toml"
     config_file.write_text('[tools]\nindexer_command = "stub-indexer"\n')
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setattr(cli, "get_config_file", lambda: config_file)
+    monkeypatch.setattr(config, "get_config_file", lambda: config_file)
     return config_file
 
 
