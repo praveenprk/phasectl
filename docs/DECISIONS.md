@@ -175,3 +175,17 @@ Risk    : An agent could claim an acceptance the governor never gave.
           given; the reviewing session checks it; the change is limited to
           recording it; and the governor can revert or supersede it.
 Status  : ACCEPTED (governor, 2026-11-26, by merging #27)
+
+---
+
+## DECISION-009 — Assess tool substrates independently
+
+Date    : 2026-12-11
+Refs    : eng-principles ENG-DEC-011; docs/conformance/phasectl-ICS.md §0.6
+Decision: Assess the smallest environment for each tool separately from its
+          declarations and implementation. Do not infer one tool's runtime or
+          version requirements from another tool's requirements.
+Reason  : The CLI, indexer binary, and field-test runner are distinct tools
+          with separate execution contracts.
+Risk    : none recorded
+Status  : ACCEPTED
