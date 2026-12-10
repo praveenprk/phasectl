@@ -50,7 +50,6 @@ phasectl = "phasectl.cli:app"
 packages = ["src/phasectl"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
 norecursedirs = ["*.egg-info", ".*", "build", "dist", "tests/field"]
 
 [tool.ruff]
