@@ -53,6 +53,8 @@ Fix       : Backfill SPECs for the remaining commands, then close the six DRAFT 
             has a focused guard test in
             tests/test_spec006_check.py. The backfills describe current behaviour;
             they do not replace the RFC/SPEC gates for future changes.
+Progress  : SPEC-007's register-only behavior is now pinned by
+             tests/test_spec007_index.py.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
