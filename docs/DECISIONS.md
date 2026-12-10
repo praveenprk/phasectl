@@ -189,3 +189,16 @@ Reason  : Keep conformance evidence scoped to what the cited documentation
           and runner establish.
 Risk    : The runner's exit statuses remain a documentation gap.
 Status  : RECORDED
+
+## DECISION-009 — CI installs and audits the locked dependency set
+
+Date    : 2026-12-10
+Refs    : Q-005; uv.lock
+Decision: CI installs project dependencies with `uv sync --locked` and runs
+          the vulnerability audit against the dependency versions recorded
+          in `uv.lock`.
+Reason  : CI tests must run against the reviewed, reproducible dependency set;
+          auditing an independently resolved environment could miss the
+          dependencies CI actually tests.
+Risk    : Updating dependencies requires refreshing and reviewing uv.lock.
+Status  : ACCEPTED
