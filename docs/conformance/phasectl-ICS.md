@@ -4,8 +4,8 @@ This is the only place for phasectl's conformance status. Normative documents
 state none (eng-principles ENG-STD-006). Vocabulary:
 `conformant` / `partial` / `not yet` / `n/a`. No `conformant` without evidence.
 
-Date of last update: 2026-12-06
-Baseline: origin/main 5f58f06. `python -m pytest`: 125 passed (Python 3.14, 2026-12-06).
+Date of last update: 2026-12-11
+Baseline: origin/main 4c7bda8ecb310de764a8752b72b74df0587c1a4a. `uv run --extra dev pytest -q`: 157 passed in 6.27s; `uv run --extra dev python --version`: Python 3.14.9 (2026-12-11). This refresh records a test baseline only; it is not evidence of conformance.
 
 ## phasectl SPECs
 
