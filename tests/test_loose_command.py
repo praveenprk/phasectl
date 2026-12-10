@@ -36,6 +36,80 @@ def loose_env(monkeypatch, tmp_path):
     return CliRunner(), repo, config
 
 
+@pytest.fixture
+def loose_git_repo(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(
+        ["git", "init", "-b", "topic", str(repo)], check=True, capture_output=True
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "config", "user.email", "test@example.com"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "config", "user.name", "Test"],
+        check=True,
+        capture_output=True,
+    )
+    (repo / "tracked").write_text("content")
+    subprocess.run(
+        ["git", "-C", str(repo), "add", "tracked"], check=True, capture_output=True
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-m", "initial"],
+        check=True,
+        capture_output=True,
+    )
+    return repo
+
+
+def test_loose_collect_requested_base_falls_back_to_master(loose_git_repo):
+    repo = loose_git_repo
+    subprocess.run(
+        ["git", "-C", str(repo), "branch", "master"],
+        check=True,
+        capture_output=True,
+    )
+
+    result = loose.collect(str(repo), base="missing")
+
+    assert result["base"] == "master"
+
+
+def test_loose_collect_master_falls_back_to_origin_head(loose_git_repo):
+    repo = loose_git_repo
+    subprocess.run(
+        ["git", "-C", str(repo), "update-ref", "refs/remotes/origin/main", "HEAD"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(repo),
+            "symbolic-ref",
+            "refs/remotes/origin/HEAD",
+            "refs/remotes/origin/main",
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+    result = loose.collect(str(repo), base="missing")
+
+    assert result["base"] == "origin/main"
+
+
+def test_loose_collect_without_any_base_has_no_unmerged_branches(loose_git_repo):
+    result = loose.collect(str(loose_git_repo), base="missing")
+
+    assert result["base"] is None
+    assert result["unmerged"] == []
+
+
 def test_loose_help_exposes_options_and_base_description(loose_env):
     runner, _, _ = loose_env
     result = runner.invoke(cli.app, ["loose", "--help"])
