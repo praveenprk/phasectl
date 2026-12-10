@@ -162,3 +162,33 @@ def test_auth_remove_deletes_present_backends_but_preserves_environment(
     assert auth_env.parent.exists()
     assert os.environ["PHASECTL_API_KEY"] == "environment-test-value"
     assert os.environ["ANTHROPIC_API_KEY"] == "another-environment-test-value"
+
+
+def test_auth_remove_with_no_stored_key(auth_env, monkeypatch):
+    monkeypatch.setattr(auth, "_has_security_cli", lambda: True)
+    monkeypatch.setattr(auth, "_keychain_get", lambda: None)
+    monkeypatch.setattr(auth, "_has_secret_tool", lambda: True)
+    monkeypatch.setattr(auth, "_secret_service_get", lambda: None)
+    monkeypatch.setattr(auth, "_read_credentials_file", lambda: None)
+    monkeypatch.setattr(
+        auth,
+        "_keychain_delete",
+        lambda: pytest.fail("must not delete an absent Keychain key"),
+    )
+    monkeypatch.setattr(
+        auth,
+        "_secret_service_delete",
+        lambda: pytest.fail("must not delete an absent secret-service key"),
+    )
+    monkeypatch.setattr(
+        auth,
+        "_delete_credentials_file",
+        lambda: pytest.fail("must not delete an absent credentials-file key"),
+    )
+
+    result = _invoke(["remove"])
+
+    assert result.exit_code == 0
+    assert result.stdout == "key: nothing to remove\n"
+    assert result.stderr == ""
+    assert "dummy-test-key" not in result.stdout + result.stderr
