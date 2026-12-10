@@ -19,9 +19,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install -e ".[dev]"
-      - run: ruff check .
-      - run: ruff format --check .
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --extra dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
 
   shell-lint:
     # ENG-STD-004 §0, §6.1 (ENG-DEC-015 Q-003): shell is a language here.
@@ -33,9 +34,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install -e ".[dev]"
-      - run: shellcheck scripts/field-test.sh
-      - run: shfmt -d -i 4 -ci -sr scripts/field-test.sh
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --extra dev
+      - run: uv run shellcheck scripts/field-test.sh
+      - run: uv run shfmt -d -i 4 -ci -sr scripts/field-test.sh
 
   test:
     runs-on: ubuntu-latest
@@ -47,8 +49,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e ".[dev]"
-      - run: python -m pytest -q
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --extra dev
+      - run: uv run python -m pytest -q
 
   hooks-test:
     runs-on: ubuntu-latest
@@ -63,5 +66,6 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install -e . pip-audit
-      - run: pip-audit
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --extra dev
+      - run: uv run --with pip-audit pip-audit
