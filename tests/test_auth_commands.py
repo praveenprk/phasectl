@@ -40,6 +40,16 @@ def test_environment_key_precedence_over_environment_and_stored_keys(
     assert auth.get_api_key() == "phasectl-environment-key"
     assert auth.key_source() == "environment ($PHASECTL_API_KEY)"
 
+    monkeypatch.delenv("PHASECTL_API_KEY")
+    assert auth.get_api_key() == "anthropic-environment-key"
+    assert auth.key_source() == "environment ($ANTHROPIC_API_KEY)"
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    assert auth.get_api_key() is None
+    assert auth.key_source() == "not set"
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "anthropic-environment-key")
+    monkeypatch.setenv("PHASECTL_API_KEY", "phasectl-environment-key")
     monkeypatch.setattr(auth, "_has_security_cli", lambda: True)
     monkeypatch.setattr(auth, "_keychain_get", lambda: "stored-key")
     assert auth.get_api_key() == "phasectl-environment-key"
