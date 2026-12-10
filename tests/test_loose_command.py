@@ -78,6 +78,19 @@ def test_loose_collect_requested_base_falls_back_to_master(loose_git_repo):
     assert result["base"] == "master"
 
 
+def test_loose_collect_uses_requested_base_when_available(loose_git_repo):
+    repo = loose_git_repo
+    subprocess.run(
+        ["git", "-C", str(repo), "branch", "requested-base"],
+        check=True,
+        capture_output=True,
+    )
+
+    result = loose.collect(str(repo), base="requested-base")
+
+    assert result["base"] == "requested-base"
+
+
 def test_loose_collect_master_falls_back_to_origin_head(loose_git_repo):
     repo = loose_git_repo
     subprocess.run(
