@@ -56,6 +56,28 @@ def test_environment_key_precedence_over_environment_and_stored_keys(
     assert auth.key_source() == "environment ($PHASECTL_API_KEY)"
 
 
+@pytest.mark.parametrize(
+    ("platform", "secret_tool_available"),
+    [
+        ("linux", True),
+        ("darwin", False),
+    ],
+)
+def test_environment_key_precedence_over_other_stored_backends(
+    monkeypatch, platform, secret_tool_available
+):
+    monkeypatch.setenv("PHASECTL_API_KEY", "environment-test-key")
+    monkeypatch.setattr(auth.sys, "platform", platform)
+    monkeypatch.setattr(auth, "_has_security_cli", lambda: False)
+    monkeypatch.setattr(auth, "_has_secret_tool", lambda: secret_tool_available)
+    monkeypatch.setattr(auth, "_keychain_get", lambda: None)
+    monkeypatch.setattr(auth, "_secret_service_get", lambda: "stored-test-key")
+    monkeypatch.setattr(auth, "_read_credentials_file", lambda: "stored-test-key")
+
+    assert auth.get_api_key() == "environment-test-key"
+    assert auth.key_source() == "environment ($PHASECTL_API_KEY)"
+
+
 def test_auth_set_uses_hidden_prompt_and_stores_without_echoing(auth_env, monkeypatch):
     prompted = []
     stored = []
