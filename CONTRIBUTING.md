@@ -7,7 +7,7 @@ git clone https://github.com/praveenprk/phasectl
 cd phasectl
 uv venv
 source .venv/bin/activate
-uv pip install -e ".[dev]"
+uv sync --locked --extra dev
 ```
 
 `phasectl` is now on your PATH from the local checkout; edits take effect
