@@ -435,9 +435,9 @@ Field test passed, or
 was requested.
 .TP
 .B 1
-Invalid repository/output validation, existing result files, or a failed
-field test. A pytest status is propagated unless the results file is absent,
-in which case the runner reports failure with status 1.
+Invalid repository/output validation, existing result files, or pytest
+completed without producing a results file. When a results file exists, the
+runner propagates pytest's non-zero status instead.
 .TP
 .B 2
 Invalid runner arguments, including a missing argument to
