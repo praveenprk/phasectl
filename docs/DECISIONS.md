@@ -181,7 +181,7 @@ Status  : ACCEPTED (governor, 2026-11-26, by merging #27)
 ## DECISION-009 — Document field-test runner exit statuses
 
 Date    : 2026-12-11
-Refs    : ENG-DEC-011; scripts/field-test.sh
+Refs    : DECISION-009; eng-principles ENG-DEC-011; scripts/field-test.sh
 Decision: The phasectl manual documents the field-test runner's usage,
           validation, missing-Python, and propagated command/pytest exit
           statuses separately from phasectl CLI exit codes.
