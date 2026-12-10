@@ -1,5 +1,4 @@
 import json
-import sys
 
 from typer.testing import CliRunner
 
@@ -94,18 +93,15 @@ def test_graph_rebuild_reports_failure_and_attempts_subsequent_sessions(
     store.conn.close()
     monkeypatch.setattr("phasectl.cli._retry_unsynced_graphs", lambda: None)
     attempted = []
+    save_session_node = GraphStore.save_session_node
 
-    def rebuild(_store, session, _config):
-        attempted.append(session["id"])
-        if session["id"] == "failed":
-            print(
-                "warning: session graph not updated: OSError: simulated",
-                file=sys.stderr,
-            )
-            return False
-        return True
+    def save_node(graph, session_id, project, created_at):
+        attempted.append(session_id)
+        if session_id == "failed":
+            raise OSError("simulated")
+        return save_session_node(graph, session_id, project, created_at)
 
-    monkeypatch.setattr("phasectl.cli._rebuild_session_graph", rebuild)
+    monkeypatch.setattr(GraphStore, "save_session_node", save_node)
 
     result = CliRunner().invoke(app, ["graph", "--rebuild"])
 
