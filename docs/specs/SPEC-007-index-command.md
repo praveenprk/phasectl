@@ -8,7 +8,7 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 
 ## Invariants
 - **INV-007-01** — `--register-only` stores the absolute path at `projects.<project>.index_path`, prints `registered: <project> → <abs_path>` to stdout, exits 0, and does not invoke the indexer. Test: `tests/test_spec007_index.py::test_inv_007_01_register_only_stores_path_without_indexer`.
-- **INV-007-02** — With no `--path`, `index` reuses the project's stored path, invokes the first token of the configured indexer command as `<binary> index <abs_path>`, stores that path, prints the successful index summary, and exits 0. Test: `tests/test_spec007_index.py::test_inv_007_02_reindex_uses_stored_path_and_exact_indexer_argv`.
+- **INV-007-02** — With no `--path`, `index` reuses the project's stored path, invokes the first token of the configured indexer command as `<binary> index <abs_path>`, then invokes `<binary> status <abs_path> --json`; when that returns valid integer `nodeCount` and `fileCount`, it prints `indexed: <nodeCount> nodes across <fileCount> files`. It stores the path and exits 0. Test: `tests/test_spec007_index.py::test_inv_007_02_reindex_uses_stored_path_and_exact_indexer_argv`.
 
 ## Open points
 - The `index`/`init` fallback, `status --json` summary, and refusals remain described from source only.
