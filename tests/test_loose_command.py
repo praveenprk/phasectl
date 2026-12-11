@@ -118,6 +118,84 @@ def test_loose_explicit_project_resolution_and_quiet_output(loose_env, monkeypat
 
 
 @pytest.mark.parametrize(
+    ("refs", "expected_base"),
+    [
+        (("requested", "master", "origin/main"), "requested"),
+        ((None, "master", "origin/main"), "master"),
+        ((None, None, "origin/main"), "origin/main"),
+        ((None, None, None), None),
+    ],
+    ids=("requested-base", "master-fallback", "origin-head-fallback", "no-candidate"),
+)
+def test_loose_json_resolves_base_in_fallback_order(
+    loose_env, monkeypatch, refs, expected_base
+):
+    runner, repo, _ = loose_env
+    subprocess.run(
+        ["git", "-C", str(repo), "config", "user.email", "test@example.com"],
+        check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "config", "user.name", "Test"],
+        check=True,
+    )
+    (repo / "tracked").write_text("fixture\n")
+    subprocess.run(
+        ["git", "-C", str(repo), "add", "tracked"],
+        check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-m", "fixture"],
+        check=True,
+        capture_output=True,
+    )
+    requested_ref, master_ref, origin_head = refs
+    for ref in (requested_ref, master_ref, origin_head):
+        if ref:
+            if ref.startswith("origin/"):
+                subprocess.run(
+                    [
+                        "git",
+                        "-C",
+                        str(repo),
+                        "update-ref",
+                        f"refs/remotes/{ref}",
+                        "main",
+                    ],
+                    check=True,
+                )
+            else:
+                subprocess.run(
+                    ["git", "-C", str(repo), "branch", ref, "main"],
+                    check=True,
+                    capture_output=True,
+                )
+    if origin_head:
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repo),
+                "symbolic-ref",
+                "refs/remotes/origin/HEAD",
+                f"refs/remotes/{origin_head}",
+            ],
+            check=True,
+        )
+    monkeypatch.setattr(cli, "loose_collect", loose.collect)
+
+    result = runner.invoke(
+        cli.app, ["loose", "--path", str(repo), "--base", "requested", "--json"]
+    )
+
+    assert result.exit_code == 0
+    data = json.loads(result.stdout)
+    assert data["base"] == expected_base
+    if expected_base is None:
+        assert data["unmerged"] == []
+
+
+@pytest.mark.parametrize(
     ("args", "message"),
     [
         ([], "no repo: pass --path"),
