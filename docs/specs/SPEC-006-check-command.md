@@ -10,7 +10,7 @@ Refuses    : Any subsystem check that raises an exception is recorded as `fail` 
 
 - Functional suitability: measured by whether the observable check rows, output formats, project selection, and exit status satisfy the contract and INV-006-01..08; verified by the cited tests for INV-006-01..05 and -07..08. INV-006-06 verification is partial, as noted below.
 - Reliability: measured by whether subsystem exceptions are reported as failed rows, later checks still run, and exit status follows the presence of failed rows; verified by INV-006-02 and -03 and their cited tests.
-- Performance efficiency, compatibility, interaction capability, usability, maintainability, flexibility, safety, and security: no requirement.
+- Performance efficiency, compatibility, interaction capability, security, maintainability, flexibility, and portability: no additional requirement beyond the stated functional-suitability and reliability measures.
 
 ## Invariants
 INV-006-01 — `check` MUST make no LLM/API request and the `check` handler MUST NOT write to the graph; the documented command-entry graph retry is the exception. Verified by: `test_check_does_not_make_api_request_or_write_graph`; `test_inv_006_01_command_entry_retry_may_write_graph`
