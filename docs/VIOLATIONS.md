@@ -54,7 +54,11 @@ Fix       : Close the six DRAFT SPECs through the required gates and map the rem
             tests/test_spec006_check.py. The backfills describe current behaviour;
             they do not replace the RFC/SPEC gates for future changes.
 Progress  : SPEC-007's register-only behavior is now pinned by
-             tests/test_spec007_index.py.
+              tests/test_spec007_index.py.
+            SPEC-003 now states measures for its named quality characteristics;
+            this addresses only SPEC-003's ENG-STD-007 measure gap. The
+            corresponding gap remains open for SPEC-001, SPEC-002, and
+            SPEC-004..006, and this does not close the six DRAFT SPEC issue.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
