@@ -2,6 +2,7 @@ import json
 import shutil
 import sqlite3
 import subprocess
+from contextlib import closing
 
 import pytest
 from typer.testing import CliRunner
@@ -272,6 +273,61 @@ def test_check_db_counts_sessions_without_writing_data(check_env, monkeypatch):
             ("b",),
         ]
     assert not (config_dir / "graph.json").exists()
+
+
+def test_check_db_initialization_does_not_write_rows(check_env):
+    runner, config_dir, _ = check_env
+    db_path = config_dir / "sessions.db"
+    assert not db_path.exists()
+
+    result = runner.invoke(cli.app, ["check", "--json"])
+    payload = json.loads(result.stdout)
+    db_check = next(row for row in payload["checks"] if row["name"] == "db")
+
+    assert result.exit_code == 0
+    assert db_check == {
+        "name": "db",
+        "ok": True,
+        "status": "ok",
+        "message": "sessions.db (0 sessions)",
+    }
+    with closing(sqlite3.connect(db_path)) as connection, connection:
+        assert connection.execute("SELECT COUNT(*) FROM sessions").fetchone() == (0,)
+        assert connection.execute("SELECT COUNT(*) FROM turns").fetchone() == (0,)
+
+
+def test_check_db_migration_does_not_write_rows(check_env):
+    runner, config_dir, _ = check_env
+    db_path = config_dir / "sessions.db"
+    with closing(sqlite3.connect(db_path)) as connection, connection:
+        connection.execute(
+            """CREATE TABLE sessions (
+                id TEXT PRIMARY KEY, project TEXT NOT NULL, created_at TEXT NOT NULL,
+                closed_at TEXT, opening_phase TEXT NOT NULL, closing_phase TEXT,
+                final_summary TEXT, total_tokens INTEGER DEFAULT 0
+            )"""
+        )
+        connection.execute(
+            "INSERT INTO sessions (id, project, created_at, opening_phase) "
+            "VALUES (?, ?, ?, ?)",
+            ("kept", "proj", "2026-01-01", "design"),
+        )
+
+    result = runner.invoke(cli.app, ["check", "--json"])
+    payload = json.loads(result.stdout)
+    db_check = next(row for row in payload["checks"] if row["name"] == "db")
+
+    assert result.exit_code == 0
+    assert db_check == {
+        "name": "db",
+        "ok": True,
+        "status": "ok",
+        "message": "sessions.db (1 sessions)",
+    }
+    with sqlite3.connect(db_path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM sessions").fetchone() == (1,)
+        assert connection.execute("SELECT id FROM sessions").fetchone() == ("kept",)
+        assert connection.execute("SELECT COUNT(*) FROM turns").fetchone() == (0,)
 
 
 def test_check_project_precedence_and_longest_matching_index(

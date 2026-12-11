@@ -45,7 +45,11 @@ Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
             tests in tests/test_spec004_status.py; INV-004-01 and -04..06 are
             also covered by the field test. INV-004-08 observes SQLite rows
             and stubs the graph write function. INV-006-01 has a focused
-            guard test in tests/test_spec006_check.py. Remaining gaps leave
+             guard test in tests/test_spec006_check.py. INV-006-06 initialization
+             writes are covered by `test_check_db_initialization_does_not_write_rows`;
+             migration writes are covered by
+             `test_check_db_migration_does_not_write_rows`. These tests add
+             evidence but do not resolve V-ENG-002-01. Remaining gaps leave
             behaviour without adequate test evidence. A behaviour change
             cannot yet be checked against a fully gated contract.
 Fix       : Close the six DRAFT SPECs through the required gates and map the remaining tests to
