@@ -14,6 +14,7 @@ Refuses    : `set` with empty input (after stripping) prints `phasectl: no key e
 - INV-011-03 — `auth status` MUST report the source label for a set key without making API calls. Verified by: tests/test_auth_commands.py::test_auth_status_reports_key_source_without_api_calls
 - INV-011-04 — `auth status` MUST report `key: not set` when no key is set, and `key: not needed (backend=ollama)` for the keyless Ollama backend; both paths exit 0. Verified by: tests/test_auth_commands.py::test_auth_status_reports_missing_and_keyless_sources
 - INV-011-05 — `auth remove` MUST delete present Keychain and credentials-file keys, not delete an absent secret-service key, preserve environment variables, and exit 0. Verified by: tests/test_auth_commands.py::test_auth_remove_deletes_present_backends_but_preserves_environment
+- INV-011-06 — `phasectl auth` with no subcommand MUST print help and exit 2. Verified by: tests/test_auth_commands.py::test_auth_without_subcommand_shows_help_and_exits_two
 
 ## Open points
 - The environment-variable override in `get_api_key` / `key_source`: `$PHASECTL_API_KEY` before `$ANTHROPIC_API_KEY`, and an environment variable beating a stored key. Needs a test that sets the variables, stubs or empties the backends, and asserts the returned key and source label.
@@ -24,5 +25,4 @@ Refuses    : `set` with empty input (after stripping) prints `phasectl: no key e
 - The `elif` structure in `save_api_key` / `get_api_key` / `key_source`: the darwin and linux availability checks are mutually exclusive, so which backend is consulted is decided by platform and PATH, not by probing both.
 - `remove`'s full per-backend conditions: each backend is deleted only when a read there finds a key and the delete call succeeds; the test covers a present Keychain key, an absent secret-service key and a present credentials-file key, but not all combinations or delete failures. Needs tests stubbing the three backends.
 - The `key: nothing to remove` output has no test; add a test invoking `auth remove` with all backends absent.
-- The bare-group behaviour (`no_args_is_help=True`, help printed, exit code 2) was observed by running `phasectl auth` once, not by a test. Needs a test invoking the group with no subcommand.
 - Whether the observed exit code 2 for the bare group is intentional, or should be 0, is undecided; any change here would need the RFC/SPEC gate, not another backfill.

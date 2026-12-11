@@ -28,6 +28,13 @@ def _invoke(command):
     return CliRunner().invoke(app, ["auth", *command])
 
 
+def test_auth_without_subcommand_shows_help_and_exits_two():
+    result = _invoke([])
+
+    assert result.exit_code == 2
+    assert "Usage: root auth" in result.stdout
+
+
 def test_auth_set_uses_hidden_prompt_and_stores_without_echoing(auth_env, monkeypatch):
     prompted = []
     stored = []
