@@ -8,7 +8,7 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 
 ## Quality measures (ENG-STD-007)
 Functional suitability is measured by conformance to the active, closed-session, and empty-history outputs and JSON fields in the contract, plus the stated unresolved-project error and exit code (INV-004-01 through INV-004-07 and INV-004-09).
-Reliability is measured by the specified successful exit status and absence of session or graph writes, and by the specified refusal output and exit status (INV-004-08 and INV-004-09). Other failures are not assigned additional reliability criteria by this SPEC.
+Reliability is measured by the specified successful exit status and absence of session writes or graph writes by the status command itself; this does not prohibit the command-entry retry explicitly excepted in the contract from rebuilding an unsynced session graph. It is also measured by the specified refusal output and exit status (INV-004-08 and INV-004-09). Other failures are not assigned additional reliability criteria by this SPEC.
 
 Compatibility, interaction capability, performance efficiency, security, maintainability, flexibility, and safety: no requirement.
 
