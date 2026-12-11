@@ -85,6 +85,27 @@ def test_loose_collect_uses_requested_base_when_available(loose_git_repo):
         check=True,
         capture_output=True,
     )
+    subprocess.run(
+        ["git", "-C", str(repo), "checkout", "requested-base"],
+        check=True,
+        capture_output=True,
+    )
+    (repo / "requested-base-only").write_text("distinct commit")
+    subprocess.run(
+        ["git", "-C", str(repo), "add", "requested-base-only"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-m", "requested base"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "checkout", "topic"],
+        check=True,
+        capture_output=True,
+    )
 
     result = loose.collect(str(repo), base="requested-base")
 
