@@ -12,8 +12,10 @@ and command forms in `docs/phasectl.1:4-10,48-53,79-83,103-106,112-115,
 ## Global surface
 
 - `phasectl [--model/-m NAME] [--backend/-b NAME] [--api-base URL] COMMAND
-  [OPTIONS] [ARGS]`; implementation also provides version, help, and shell
-  completion options (`src/phasectl/cli.py:114-182`; `docs/phasectl.1:4-10`).
+  [OPTIONS] [ARGS]`; the implementation provides `--version/-v/-V`
+  (`src/phasectl/cli.py:146-182`), while help is provided by Typer. The cited
+  implementation defines no shell completion option
+  (`src/phasectl/cli.py:114-182`; `docs/phasectl.1:4-10`).
 - Defaults for the optional `project` parameter come from configuration.
   Global options override configured model/backend/API base
   (`src/phasectl/cli.py:76-100`).
