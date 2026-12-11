@@ -49,7 +49,8 @@ Impact    : The eleven backfilled command SPECs remain DRAFT. SPEC-001..003 cite
             initialization and existing-store migration tests there that
             verify database rows and graph data remain unchanged. Remaining gaps leave
             behaviour without adequate test evidence. A behaviour change
-            cannot yet be checked against a fully gated contract.
+            cannot yet be checked against a fully gated contract; this violation
+            remains unfixed.
 Fix       : Close the eleven DRAFT SPECs through the required gates and map the remaining tests to
             INV ids. INV-006-01
             has a focused guard test in
@@ -66,8 +67,9 @@ Progress  : SPEC-007's register-only behavior is now pinned by
               with the refusal prefix (tests/test_spec009_query.py and
                tests/test_spec009_query_errors.py).
               SPEC-008 records INV-008-01..08; tests cover display filtering/order,
-              missing-file JSON response, rebuild-all selection, and rebuild
-              failure warning/continuation. Other SPEC-008 open points remain.
+               missing-file JSON response, rebuild-all selection, rebuild
+               failure warning/continuation, and the CLI false-result path.
+               Other SPEC-008 open points remain.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
