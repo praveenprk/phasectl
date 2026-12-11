@@ -1,6 +1,7 @@
 # Python CLI surface baseline
 
 Issue: #4
+Anchor: V-ENG-002-01
 
 This is an inventory of the shipped Python CLI, not a proposal. Commands and
 options are implemented in `src/phasectl/cli.py`; the installed entry point is
