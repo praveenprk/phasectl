@@ -39,15 +39,18 @@ Code does : Six shipped commands have DRAFT backfill SPECs: close (SPEC-001), st
             lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed).
 Severity  : HIGH
 Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
-            RFC-001; only SPEC-004..006 say "RFC: none". In SPEC-004,
-            INV-004-02 remains verified by focused tests and the field test.
+             RFC-001; only SPEC-004..006 say "RFC: none". In SPEC-004,
+             INV-004-02 remains verified by focused tests and the field test.
             INV-004-01, -03, -04, -05, -06, -07, -08 and -09 have focused
             tests in tests/test_spec004_status.py; INV-004-01 and -04..06 are
             also covered by the field test. INV-004-08 observes SQLite rows
             and stubs the graph write function. INV-006-01 has a focused
             guard test in tests/test_spec006_check.py. Remaining gaps leave
-            behaviour without adequate test evidence. A behaviour change
-            cannot yet be checked against a fully gated contract.
+             behaviour without adequate test evidence. A behaviour change
+             cannot yet be checked against a fully gated contract. Partial
+             progress: SPEC-010 now maps its Git timeout and nonzero-exit
+             handling to focused tests; the remaining gaps and DRAFT status
+             are unchanged.
 Fix       : Backfill SPECs for the remaining commands, then close the six DRAFT SPECs through the
             required gates and map the remaining tests to INV ids. INV-006-01
             has a focused guard test in
