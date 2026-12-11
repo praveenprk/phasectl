@@ -2,6 +2,7 @@ import json
 import shutil
 import sqlite3
 import subprocess
+from contextlib import closing
 
 import pytest
 from typer.testing import CliRunner
@@ -290,7 +291,7 @@ def test_check_db_initialization_does_not_write_rows(check_env):
         "status": "ok",
         "message": "sessions.db (0 sessions)",
     }
-    with sqlite3.connect(db_path) as connection:
+    with closing(sqlite3.connect(db_path)) as connection, connection:
         assert connection.execute("SELECT COUNT(*) FROM sessions").fetchone() == (0,)
         assert connection.execute("SELECT COUNT(*) FROM turns").fetchone() == (0,)
 
@@ -298,7 +299,7 @@ def test_check_db_initialization_does_not_write_rows(check_env):
 def test_check_db_migration_does_not_write_rows(check_env):
     runner, config_dir, _ = check_env
     db_path = config_dir / "sessions.db"
-    with sqlite3.connect(db_path) as connection:
+    with closing(sqlite3.connect(db_path)) as connection, connection:
         connection.execute(
             """CREATE TABLE sessions (
                 id TEXT PRIMARY KEY, project TEXT NOT NULL, created_at TEXT NOT NULL,
