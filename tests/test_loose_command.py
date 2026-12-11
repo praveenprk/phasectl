@@ -78,6 +78,35 @@ def test_loose_collect_requested_base_falls_back_to_master(loose_git_repo):
     assert result["base"] == "master"
 
 
+def test_loose_collect_default_base_prefers_main_to_master(loose_git_repo):
+    repo = loose_git_repo
+    subprocess.run(
+        ["git", "-C", str(repo), "branch", "main"],
+        check=True,
+        capture_output=True,
+    )
+    (repo / "master-only").write_text("distinct commit")
+    subprocess.run(
+        ["git", "-C", str(repo), "add", "master-only"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-m", "master commit"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "branch", "master"],
+        check=True,
+        capture_output=True,
+    )
+
+    result = loose.collect(str(repo))
+
+    assert result["base"] == "main"
+
+
 def test_loose_collect_uses_requested_base_when_available(loose_git_repo):
     repo = loose_git_repo
     subprocess.run(
