@@ -1,6 +1,18 @@
 # SPEC-003 — `chat`: context assembly and compression
 RFC: RFC-001 · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
 
+## Quality measures (ENG-STD-007)
+
+- Functional suitability: measured by pass/fail of the cited tests for INV-003-01..11, which check the specified chat behaviors and outputs. These tests establish only those invariant examples, not complete coverage of functional suitability.
+- Reliability: measured by pass/fail of the cited tests for INV-003-06 and INV-003-08, which check fresh git-state observation and the no-active-session refusal exit. The INV-003-08 test does not cover provider, compression, or auth failures. These tests establish only those invariant examples, not overall reliability.
+- Performance efficiency: No requirement.
+- Compatibility: No requirement.
+- Interaction capability: No requirement.
+- Security: No requirement.
+- Maintainability: No requirement.
+- Flexibility: No requirement.
+- Safety: No requirement.
+
 ## Contract (ENG-STD-003 §6)
 Accepts    : `phasectl chat MESSAGE [--model M] [--quiet] [--prior-session-memory] [--compress]`, with optional stdin. One active session.
 Guarantees : One request is assembled from the session's stored turns as specified below and sent; the reply is stored and printed to stdout after the `CURRENT_GIT_STATE` line. No turn is rewritten by a model unless `--compress` is passed.
