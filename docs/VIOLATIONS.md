@@ -48,7 +48,8 @@ Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
              guard test in tests/test_spec006_check.py. INV-006-06 initialization
              writes are covered by `test_check_db_initialization_does_not_write_rows`;
              migration writes are covered by
-             `test_check_db_migration_does_not_write_rows`. Remaining gaps leave
+             `test_check_db_migration_does_not_write_rows`. These tests add
+             evidence but do not resolve V-ENG-002-01. Remaining gaps leave
             behaviour without adequate test evidence. A behaviour change
             cannot yet be checked against a fully gated contract.
 Fix       : Backfill SPECs for the remaining commands, then close the six DRAFT SPECs through the
