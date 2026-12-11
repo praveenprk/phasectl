@@ -306,34 +306,35 @@ def test_check_db_migration_does_not_write_session_or_turn_rows(check_env):
             """CREATE TABLE sessions (
                 id TEXT PRIMARY KEY, project TEXT NOT NULL, created_at TEXT NOT NULL,
                 closed_at TEXT, opening_phase TEXT NOT NULL, closing_phase TEXT,
-                final_summary TEXT, total_tokens INTEGER DEFAULT 0
+                final_summary TEXT, graph_summary TEXT, total_tokens INTEGER DEFAULT 0,
+                graph_synced INTEGER NOT NULL DEFAULT 0
             )"""
         )
         connection.execute(
             """INSERT INTO sessions
-               (id, project, created_at, opening_phase)
-               VALUES ('seeded', 'project', 'now', 'phase')"""
+               (id, project, created_at, opening_phase, graph_summary, graph_synced)
+               VALUES ('seeded', 'project', 'now', 'phase', 'keep graph summary', 1)"""
         )
         connection.execute(
             """CREATE TABLE turns (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL,
                 phase TEXT NOT NULL, role TEXT NOT NULL, content TEXT NOT NULL,
                 token_estimate INTEGER NOT NULL, timestamp TEXT NOT NULL,
-                compressed INTEGER NOT NULL DEFAULT 0
+                compressed INTEGER NOT NULL DEFAULT 0, origin TEXT
             )"""
         )
         connection.execute(
             """INSERT INTO turns
-               (session_id, phase, role, content, token_estimate, timestamp)
-               VALUES ('seeded', 'phase', 'user', 'keep this turn', 3, 'now')"""
+               (session_id, phase, role, content, token_estimate, timestamp, origin)
+               VALUES ('seeded', 'phase', 'user', 'keep this turn', 3, 'now', 'manual')"""
         )
         sessions_before = connection.execute(
             "SELECT id, project, created_at, closed_at, opening_phase, closing_phase, "
-            "final_summary, total_tokens FROM sessions"
+            "final_summary, graph_summary, total_tokens, graph_synced FROM sessions"
         ).fetchall()
         turns_before = connection.execute(
             "SELECT id, session_id, phase, role, content, token_estimate, timestamp, "
-            "compressed FROM turns"
+            "compressed, origin FROM turns"
         ).fetchall()
 
     result = runner.invoke(cli.app, ["check", "--json"])
@@ -346,14 +347,14 @@ def test_check_db_migration_does_not_write_session_or_turn_rows(check_env):
         assert (
             connection.execute(
                 "SELECT id, project, created_at, closed_at, opening_phase, closing_phase, "
-                "final_summary, total_tokens FROM sessions"
+                "final_summary, graph_summary, total_tokens, graph_synced FROM sessions"
             ).fetchall()
             == sessions_before
         )
         assert (
             connection.execute(
                 "SELECT id, session_id, phase, role, content, token_estimate, timestamp, "
-                "compressed FROM turns"
+                "compressed, origin FROM turns"
             ).fetchall()
             == turns_before
         )
@@ -363,10 +364,6 @@ def test_check_db_migration_does_not_write_session_or_turn_rows(check_env):
         assert "origin" in {
             row[1] for row in connection.execute("PRAGMA table_info(turns)")
         }
-        assert connection.execute(
-            "SELECT graph_summary, graph_synced FROM sessions"
-        ).fetchall() == [(None, 0)]
-        assert connection.execute("SELECT origin FROM turns").fetchall() == [(None,)]
     assert graph_path.read_bytes() == graph_before
 
 
