@@ -1,6 +1,18 @@
 # SPEC-001 — `close`: deterministic session snapshot
 RFC: RFC-001 · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
 
+## Quality measures (ENG-STD-007)
+
+- **Functional suitability** is measured against INV-001-01..13 and their cited tests, which check only the specific required close behavior stated by each invariant.
+- **Reliability** is measured against the failure and state-preservation behavior stated in INV-001-09 and INV-001-12, using their cited tests. INV-001-10 checks refusal when there is no active session; it is part of functional suitability, not evidence of failure or state-preservation reliability. This evidence does not establish reliability beyond those cases.
+- **Performance efficiency**: No requirement.
+- **Compatibility**: No requirement.
+- **Interaction capability**: No requirement.
+- **Security**: No requirement.
+- **Maintainability**: No requirement.
+- **Flexibility**: No requirement.
+- **Safety**: No requirement.
+
 ## Contract (ENG-STD-003 §6)
 Accepts    : `phasectl close [--quiet] [--summarize]`. One active session for the resolved project.
 Guarantees : The active session is closed with a snapshot (`sessions.final_summary`) built only from its stored turns, with no model call by default. Stdout is one line: `<session-id-8> <turns>→1 <tokens>t`.
