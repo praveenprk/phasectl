@@ -135,10 +135,22 @@ def test_loose_collect_uses_requested_base_when_available(loose_git_repo):
         check=True,
         capture_output=True,
     )
+    (repo / "topic-only").write_text("commit not in requested base")
+    subprocess.run(
+        ["git", "-C", str(repo), "add", "topic-only"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-m", "topic commit"],
+        check=True,
+        capture_output=True,
+    )
 
     result = loose.collect(str(repo), base="requested-base")
 
     assert result["base"] == "requested-base"
+    assert [branch["branch"] for branch in result["unmerged"]] == ["topic"]
 
 
 def test_loose_collect_master_falls_back_to_origin_head(loose_git_repo):
