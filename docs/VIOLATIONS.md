@@ -60,6 +60,10 @@ Progress  : SPEC-007's register-only behavior is now pinned by
              SPEC-001 quality measures are stated in that SPEC and reflected
              in the ICS; SPEC-002..006 quality measures remain outstanding,
              while SPEC-011 now also states its measures.
+             SPEC-003 now states measures for its named quality characteristics;
+             this addresses only SPEC-003's ENG-STD-007 measure gap. The
+             corresponding gap remains open for SPEC-002 and SPEC-004..006.
+             This quality progress does not close the eleven DRAFT SPEC issue.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
