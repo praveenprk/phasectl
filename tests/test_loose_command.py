@@ -118,6 +118,105 @@ def test_loose_explicit_project_resolution_and_quiet_output(loose_env, monkeypat
 
 
 @pytest.mark.parametrize(
+    ("refs", "expected_base"),
+    [
+        (("requested", None, None), "requested"),
+        ((None, "master", "origin/main"), "master"),
+        ((None, None, "origin/main"), "origin/main"),
+        ((None, None, None), None),
+    ],
+    ids=("requested-base", "master-fallback", "origin-head-fallback", "no-candidate"),
+)
+def test_loose_json_resolves_base_in_fallback_order(
+    loose_env, monkeypatch, refs, expected_base
+):
+    runner, repo, _ = loose_env
+    subprocess.run(
+        ["git", "-C", str(repo), "config", "user.email", "test@example.com"],
+        check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "config", "user.name", "Test"],
+        check=True,
+    )
+    (repo / "tracked").write_text("fixture\n")
+    subprocess.run(
+        ["git", "-C", str(repo), "add", "tracked"],
+        check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-m", "fixture"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "switch", "-c", "loose-work"],
+        check=True,
+        capture_output=True,
+    )
+    (repo / "loose-work").write_text("unmerged\n")
+    subprocess.run(["git", "-C", str(repo), "add", "loose-work"], check=True)
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-m", "loose work"],
+        check=True,
+        capture_output=True,
+    )
+    requested_ref, master_ref, origin_head = refs
+    if requested_ref:
+        subprocess.run(
+            ["git", "-C", str(repo), "branch", requested_ref, "loose-work"],
+            check=True,
+            capture_output=True,
+        )
+    for ref in (requested_ref, master_ref, origin_head):
+        if ref and ref.startswith("origin/"):
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(repo),
+                    "update-ref",
+                    f"refs/remotes/{ref}",
+                    "main",
+                ],
+                check=True,
+            )
+        elif ref and ref != requested_ref:
+            subprocess.run(
+                ["git", "-C", str(repo), "branch", ref, "main"],
+                check=True,
+                capture_output=True,
+            )
+    if origin_head:
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repo),
+                "symbolic-ref",
+                "refs/remotes/origin/HEAD",
+                f"refs/remotes/{origin_head}",
+            ],
+            check=True,
+        )
+    monkeypatch.setattr(cli, "loose_collect", loose.collect)
+
+    result = runner.invoke(
+        cli.app, ["loose", "--path", str(repo), "--base", "requested", "--json"]
+    )
+
+    assert result.exit_code == 0
+    data = json.loads(result.stdout)
+    assert data["base"] == expected_base
+    if expected_base is None:
+        assert data["unmerged"] == []
+    elif expected_base == "requested":
+        assert data["unmerged"] == []
+    else:
+        assert [branch["branch"] for branch in data["unmerged"]] == ["loose-work"]
+
+
+@pytest.mark.parametrize(
     ("args", "message"),
     [
         ([], "no repo: pass --path"),
