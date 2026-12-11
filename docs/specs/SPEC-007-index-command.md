@@ -11,7 +11,7 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 - **INV-007-02** — With no `--path`, `index` reuses the project's stored path, invokes the first token of the configured indexer command as `<binary> index <abs_path>`, then invokes `<binary> status <abs_path> --json`; when that returns valid integer `nodeCount` and `fileCount`, it prints `indexed: <nodeCount> nodes across <fileCount> files`. It stores the path and exits 0. Tests: `tests/test_spec007_index.py::test_inv_007_02_reindex_uses_stored_path_and_exact_subprocess_argv` and `tests/test_spec007_index.py::test_inv_007_02_uses_successful_status_json_summary`.
 
 ## Open points
-- The `index`/`init` fallback, `status --json` summary, and refusals remain described from source only.
+- The `index`/`init` fallback, fallback from unsuccessful or invalid `status --json` output, and refusals remain described from source only.
 - `set_index_path` rewrites the whole `config.toml` through `tomli_w`, so comments and blank lines in the user's config file are lost, and the file is rewritten even when the stored path is unchanged.
 - `set_index_path` returns without writing when the `tomli_w` dependency is unavailable, so `--register-only` then prints `registered: <project> → <abs_path>` and exits 0 although nothing was stored.
 - The refusal `no indexer binary configured. Set [tools].indexer_command in config.toml or pass --register-only to store the path without indexing.` is reachable only when `[tools].indexer_command` is a quoted empty string (`''` or `""`); an empty or whitespace-only value falls back to `codegraph`.
