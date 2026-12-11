@@ -53,6 +53,10 @@ Fix       : Backfill SPECs for the remaining commands, then close the six DRAFT 
             has a focused guard test in
             tests/test_spec006_check.py. The backfills describe current behaviour;
             they do not replace the RFC/SPEC gates for future changes.
+Progress  : SPEC-010 now records `loose` base resolution and no-base behavior
+             as INV-010-07, with focused tests in
+             tests/test_loose_command.py. The remaining command SPECs and
+             closure of the six DRAFT SPECs are still outstanding.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
