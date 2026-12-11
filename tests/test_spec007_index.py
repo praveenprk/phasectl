@@ -35,7 +35,7 @@ def test_inv_007_01_register_only_stores_path_without_indexer(tmp_path, monkeypa
     assert calls == []
 
 
-def test_inv_007_02_reindex_uses_stored_path_and_exact_indexer_argv(
+def test_inv_007_02_reindex_uses_stored_path_and_exact_subprocess_argv(
     tmp_path, monkeypatch
 ):
     repo = tmp_path / "project"
