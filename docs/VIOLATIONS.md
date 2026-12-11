@@ -34,8 +34,8 @@
 SPEC says : ENG-STD-002 §1.1 — "All work passes through five gates, in order." A SPEC precedes TEST and BUILD.
 Code does : Six shipped commands have DRAFT backfill SPECs: close (SPEC-001), start (SPEC-002),
             chat (SPEC-003), status (SPEC-004), switch (SPEC-005), and check (SPEC-006).
-            The remaining commands without SPECs are graph, index, loose, query, auth set,
-            auth status, and auth remove. They describe current behaviour; the original design
+            SPEC-007 now backfills `index`. The remaining commands without SPECs are graph,
+            loose, query, auth set, auth status, and auth remove. They describe current behaviour; the original design
             lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed).
 Severity  : HIGH
 Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
