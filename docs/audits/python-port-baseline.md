@@ -27,7 +27,7 @@ that every invocation succeeds.
 | Command | Arguments and options | Documented exit status |
 |---|---|---|
 | `start` | `--project/-p NAME`, `--phase NAME` (default `orient`), `--quiet/-q`, `--no-fuse`, repeatable `--seed PATH`, `--summarize` (`cli.py:449-483`) | 1 if a session is active or phase is unknown (`cli.py:484-488`; `phasectl.1:49-59`) |
-| `chat MESSAGE` | Required message; `--model/-m NAME`, `--quiet/-q`, `--prior-session-memory/--no-prior-session-memory`, `--compress` (`cli.py:668-695`) | 3 without active session; 2 for API errors; auth errors 1 or 2 (`cli.py:696-708`; auth codes: `auth.py:10-27`) |
+| `chat MESSAGE` | Required message; `--model/-m NAME`, `--quiet/-q`, `--prior-session-memory/--no-prior-session-memory`, `--compress` (`cli.py:668-695`) | 3 without active session; 2 for API errors and translated auth errors (`cli.py:696-708`) |
 | `switch` | Required `--phase NAME`; `--quiet/-q` (`cli.py:895-905`) | 3 without active session; 1 for unknown phase (`cli.py:906-912`) |
 | `close` | `--quiet/-q`, `--summarize` (`cli.py:941-954`) | 3 without active session; 2 if opted-in summary fails (`cli.py:955-965`) |
 | `status` | `--json`, `--quiet/-q` (`cli.py:1036-1046`) | — |
