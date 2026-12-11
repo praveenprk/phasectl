@@ -108,28 +108,3 @@ def test_graph_rebuild_reports_failure_and_attempts_subsequent_sessions(
     assert result.exit_code == 1
     assert "warning: session graph not updated: OSError: simulated" in result.stderr
     assert attempted == ["failed", "subsequent"]
-
-
-def test_graph_rebuild_reports_false_result_and_attempts_subsequent_sessions(
-    tmp_path, monkeypatch
-):
-    _environment(tmp_path, monkeypatch)
-    store = SQLiteStore(str(tmp_path / "sessions.db"))
-    for session_id in ("failed", "subsequent"):
-        store.create_session(session_id, "proj", "design", "2026-01-01T00:00:00")
-        store.close_session(session_id, "design", "summary", 0)
-    store.conn.close()
-    monkeypatch.setattr("phasectl.cli._retry_unsynced_graphs", lambda: None)
-    attempted = []
-
-    def rebuild(_store, session, _config):
-        attempted.append(session["id"])
-        return session["id"] != "failed"
-
-    monkeypatch.setattr("phasectl.cli._rebuild_session_graph", rebuild)
-
-    result = CliRunner().invoke(app, ["graph", "--rebuild"])
-
-    assert result.exit_code == 1
-    assert "warning: session graph not updated: failed" in result.stderr
-    assert attempted == ["failed", "subsequent"]

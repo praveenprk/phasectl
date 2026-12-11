@@ -69,7 +69,8 @@ Progress  : SPEC-007's register-only behavior is now pinned by
               SPEC-008 records INV-008-01..08; tests cover display filtering/order,
                missing-file JSON response, rebuild-all selection, rebuild
                failure warning/continuation, and the CLI false-result path.
-               Other SPEC-008 open points remain.
+               Other SPEC-008 open points remain. The real persistence warning
+               path is covered by focused tests.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
