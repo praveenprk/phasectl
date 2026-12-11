@@ -298,6 +298,9 @@ def test_check_db_initialization_does_not_write_rows(check_env):
 def test_check_db_migration_does_not_write_session_or_turn_rows(check_env):
     runner, config_dir, _ = check_env
     db_path = config_dir / "sessions.db"
+    graph_path = config_dir / "graph.json"
+    graph_path.write_text('{"sentinel": "unchanged"}')
+    graph_before = graph_path.read_bytes()
     with sqlite3.connect(db_path) as connection:
         connection.execute(
             """CREATE TABLE sessions (
@@ -355,6 +358,7 @@ def test_check_db_migration_does_not_write_session_or_turn_rows(check_env):
             ).fetchall()
             == turns_before
         )
+    assert graph_path.read_bytes() == graph_before
 
 
 def test_check_project_precedence_and_longest_matching_index(
