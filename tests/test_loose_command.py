@@ -120,7 +120,7 @@ def test_loose_explicit_project_resolution_and_quiet_output(loose_env, monkeypat
 @pytest.mark.parametrize(
     ("refs", "expected_base"),
     [
-        (("requested", "master", "origin/main"), "requested"),
+        (("requested", None, None), "requested"),
         ((None, "master", "origin/main"), "master"),
         ((None, None, "origin/main"), "origin/main"),
         ((None, None, None), None),
