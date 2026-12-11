@@ -48,9 +48,10 @@ Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
              guard test in tests/test_spec006_check.py. SPEC-008 now records
              INV-008-01..08; tests cover display filtering/order and the
              missing-file JSON response, rebuild-all selection, and rebuild
-             failure warning/continuation. Other SPEC-008 open points and
-             commands still lack adequate test evidence. A behaviour change
-             cannot yet be checked against a fully gated contract.
+             failure warning/continuation, including the CLI's false-result
+             path. Other SPEC-008 open points and commands still lack adequate
+             test evidence. A behaviour change cannot yet be checked against a
+             fully gated contract; this violation remains unfixed.
 Fix       : Backfill SPECs for the remaining commands, then close the six DRAFT SPECs through the
             required gates and map the remaining tests to INV ids. INV-006-01
             has a focused guard test in
