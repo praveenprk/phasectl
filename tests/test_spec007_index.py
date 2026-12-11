@@ -80,3 +80,34 @@ def test_inv_007_02_reindex_uses_stored_path_and_exact_subprocess_argv(
         ["fake-indexer", "index", str(repo)],
         ["fake-indexer", "status", str(repo), "--json"],
     ]
+
+
+def test_inv_007_02_uses_successful_status_json_summary(tmp_path, monkeypatch):
+    repo = tmp_path / "project"
+    repo.mkdir()
+    config = {
+        "tools": {"indexer_command": "fake-indexer"},
+        "projects": {"sample": {"index_path": str(repo)}},
+    }
+    monkeypatch.setattr(cli, "_load_config", lambda: config)
+    monkeypatch.setattr(cli, "_retry_unsynced_graphs", lambda: None)
+    calls = []
+
+    def run(argv, **kwargs):
+        calls.append(argv)
+        if argv[1] == "index":
+            return subprocess.CompletedProcess(argv, 0, stdout="fallback", stderr="")
+        return subprocess.CompletedProcess(
+            argv, 0, stdout='{"nodeCount": 12, "fileCount": 3}', stderr=""
+        )
+
+    monkeypatch.setattr(cli.subprocess, "run", run)
+
+    result = CliRunner().invoke(cli.app, ["index", "--project", "sample"])
+
+    assert result.exit_code == 0
+    assert result.stdout == "indexed: 12 nodes across 3 files\n"
+    assert calls == [
+        ["fake-indexer", "index", str(repo)],
+        ["fake-indexer", "status", str(repo), "--json"],
+    ]
