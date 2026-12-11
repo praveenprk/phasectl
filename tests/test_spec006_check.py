@@ -274,6 +274,27 @@ def test_check_db_counts_sessions_without_writing_data(check_env, monkeypatch):
     assert not (config_dir / "graph.json").exists()
 
 
+def test_check_db_initialization_does_not_write_rows(check_env):
+    runner, config_dir, _ = check_env
+    db_path = config_dir / "sessions.db"
+    assert not db_path.exists()
+
+    result = runner.invoke(cli.app, ["check", "--json"])
+    payload = json.loads(result.stdout)
+    db_check = next(row for row in payload["checks"] if row["name"] == "db")
+
+    assert result.exit_code == 0
+    assert db_check == {
+        "name": "db",
+        "ok": True,
+        "status": "ok",
+        "message": "sessions.db (0 sessions)",
+    }
+    with sqlite3.connect(db_path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM sessions").fetchone() == (0,)
+        assert connection.execute("SELECT COUNT(*) FROM turns").fetchone() == (0,)
+
+
 def test_check_project_precedence_and_longest_matching_index(
     check_env, monkeypatch, tmp_path
 ):
