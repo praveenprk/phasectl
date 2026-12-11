@@ -293,6 +293,7 @@ def test_check_db_initialization_does_not_write_rows(check_env):
     with sqlite3.connect(db_path) as connection:
         assert connection.execute("SELECT COUNT(*) FROM sessions").fetchone() == (0,)
         assert connection.execute("SELECT COUNT(*) FROM turns").fetchone() == (0,)
+    assert not (config_dir / "graph.json").exists()
 
 
 def test_check_db_migration_does_not_write_session_or_turn_rows(check_env):

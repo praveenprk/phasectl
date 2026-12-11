@@ -47,7 +47,7 @@ Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
             and stubs the graph write function. INV-006-01 has a focused
             guard test in tests/test_spec006_check.py. INV-006-06 has focused
             initialization and existing-store migration tests there that
-            verify database rows remain unchanged. Remaining gaps leave
+            verify database rows and graph data remain unchanged. Remaining gaps leave
             behaviour without adequate test evidence. A behaviour change
             cannot yet be checked against a fully gated contract.
 Fix       : Backfill SPECs for the remaining commands, then close the six DRAFT SPECs through the
