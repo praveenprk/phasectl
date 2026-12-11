@@ -8,7 +8,7 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 
 ## Quality measures (ENG-STD-007)
 - Functional suitability: each invariant is measured by its cited passing test.
-- Reliability: state integrity on successful and refused switches is measured by the invariant tests asserting the specified session update or no update; no crash-recovery requirement is specified.
+- Reliability: the tested reliability properties are limited to whether the targeted session's `closing_phase` is updated on success and remains unchanged on the specified refusals, as asserted by INV-005-01, -03 and -04 tests. These tests do not measure overall state integrity or setup side effects on refusal; no crash-recovery requirement is specified.
 - Performance efficiency, compatibility, interaction capability, security, maintainability, flexibility, and safety: no requirement.
 
 ## Invariants
@@ -19,7 +19,5 @@ INV-005-04 — With an unknown phase, `switch` MUST print the stated refusal and
 INV-005-05 — A successful switch MUST print the phase name, token budget, and first 150 characters of the system prompt with an ellipsis to stderr; `--quiet`/`-q` MUST suppress that confirmation. Verified by: tests/test_spec005_switch.py::test_inv_005_05_success_confirmation_reports_phase_budget_and_prompt; tests/test_spec005_switch.py::test_inv_005_05_quiet_suppresses_success_confirmation; tests/test_spec005_switch.py::test_inv_005_05_short_quiet_suppresses_success_confirmation
 
 ## Open points
-- Opening the SQLite store initializes or migrates its schema before the command determines whether a session is active or the phase name is valid; those setup writes can occur on refusal.
-- The command-entry graph retry can rebuild the graph of an unsynced closed session before the switch handler runs.
+- The invariant tests do not assert whether SQLite schema initialization or migration occurs on refusal, whether the command-entry graph retry rebuilds an unsynced closed session before refusal, or whether configuration loading creates the config directory or default config file before refusal.
 - The command stores the switched-to phase in the session's `closing_phase` column even though the session remains active.
-- Configuration loading can create the config directory and default config file before either refusal.
