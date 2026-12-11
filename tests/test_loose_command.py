@@ -149,27 +149,44 @@ def test_loose_json_resolves_base_in_fallback_order(
         check=True,
         capture_output=True,
     )
+    subprocess.run(
+        ["git", "-C", str(repo), "switch", "-c", "loose-work"],
+        check=True,
+        capture_output=True,
+    )
+    (repo / "loose-work").write_text("unmerged\n")
+    subprocess.run(["git", "-C", str(repo), "add", "loose-work"], check=True)
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-m", "loose work"],
+        check=True,
+        capture_output=True,
+    )
     requested_ref, master_ref, origin_head = refs
+    if requested_ref:
+        subprocess.run(
+            ["git", "-C", str(repo), "branch", requested_ref, "loose-work"],
+            check=True,
+            capture_output=True,
+        )
     for ref in (requested_ref, master_ref, origin_head):
-        if ref:
-            if ref.startswith("origin/"):
-                subprocess.run(
-                    [
-                        "git",
-                        "-C",
-                        str(repo),
-                        "update-ref",
-                        f"refs/remotes/{ref}",
-                        "main",
-                    ],
-                    check=True,
-                )
-            else:
-                subprocess.run(
-                    ["git", "-C", str(repo), "branch", ref, "main"],
-                    check=True,
-                    capture_output=True,
-                )
+        if ref and ref.startswith("origin/"):
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(repo),
+                    "update-ref",
+                    f"refs/remotes/{ref}",
+                    "main",
+                ],
+                check=True,
+            )
+        elif ref and ref != requested_ref:
+            subprocess.run(
+                ["git", "-C", str(repo), "branch", ref, "main"],
+                check=True,
+                capture_output=True,
+            )
     if origin_head:
         subprocess.run(
             [
@@ -193,6 +210,10 @@ def test_loose_json_resolves_base_in_fallback_order(
     assert data["base"] == expected_base
     if expected_base is None:
         assert data["unmerged"] == []
+    elif expected_base == "requested":
+        assert data["unmerged"] == []
+    else:
+        assert [branch["branch"] for branch in data["unmerged"]] == ["loose-work"]
 
 
 @pytest.mark.parametrize(
