@@ -55,8 +55,10 @@ Fix       : Close the six DRAFT SPECs through the required gates and map the rem
             they do not replace the RFC/SPEC gates for future changes.
 Progress  : SPEC-007's register-only behavior is now pinned by
              tests/test_spec007_index.py. SPEC-010's uncommitted status/numstat
-             path handling is pinned by tests/test_loose_command.py,
-             including rename destination handling with real numstat shape.
+              path handling is exercised by tests/test_loose_command.py,
+              including the Git-produced rename status and numstat shape. The
+              test records the current gap: rename numstat is keyed by the
+              source/destination pair, so destination-path lookup reports 0/0.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
