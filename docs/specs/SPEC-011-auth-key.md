@@ -1,18 +1,6 @@
 # SPEC-011 — `auth`: store, report and remove the LLM API key
 RFC: none (backfill, ENG-STD-002 §4.1; V-ENG-002-01) · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
 
-## Quality measures (ENG-STD-007)
-
-- **Functional suitability** is measured against INV-011-01..06 and their cited tests, which check only the specific required auth behavior stated by each invariant.
-- **Reliability** is measured against the refusal and state-preservation behavior in INV-011-02 and INV-011-05, using their cited tests. This evidence does not establish reliability beyond those cases.
-- **Performance efficiency**: No requirement.
-- **Compatibility**: No requirement.
-- **Interaction capability**: No requirement.
-- **Security**: No requirement.
-- **Maintainability**: No requirement.
-- **Flexibility**: No requirement.
-- **Safety**: No requirement.
-
 ## Contract (ENG-STD-003 §6)
 Accepts    : `phasectl auth` is a Typer sub-application (src/phasectl/cli.py, `auth_app`, registered as `auth`) with three commands, each taking no options and no arguments: `phasectl auth set`, `phasectl auth status`, `phasectl auth remove`. The group is created with `no_args_is_help=True`, so `phasectl auth` with no subcommand prints the group help and exits (observed exit code 2, Click's no-args-is-help behaviour; not covered by a test). `set` reads the API key from a hidden prompt (`getpass.getpass("API key: ")`) and stores it. `status` takes no input and prints one line. `remove` takes no input and deletes stored keys.
 
@@ -37,3 +25,9 @@ Refuses    : `set` with empty input (after stripping) prints `phasectl: no key e
 - `remove`'s full per-backend conditions: each backend is deleted only when a read there finds a key and the delete call succeeds; tests `tests/test_auth_commands.py::test_auth_remove_deletes_present_backends_but_preserves_environment` and `tests/test_auth_commands.py::test_auth_remove_with_no_stored_key` cover a present Keychain key, an absent secret-service key, a present credentials-file key, and all backends absent, but not all combinations or delete failures. Needs tests stubbing the three backends.
 - The bare-group behaviour (`no_args_is_help=True`, help printed, exit code 2) was observed by running `phasectl auth` once, not by a test. Needs a test invoking the group with no subcommand.
 - Whether the observed exit code 2 for the bare group is intentional, or should be 0, is undecided; any change here would need the RFC/SPEC gate, not another backfill.
+
+## Quality measures (ENG-STD-007)
+
+- **Functional suitability** is measured by the named success and refusal cases in INV-011-01..05 and their cited tests. Pass only when each case matches the contract's specified observable output, exit code, secret-storage effect, and no-API-call behavior: `set` stores and reports the location on success, and refuses empty or cancelled/interrupted input without storing a key; `status` reports the specified source or missing/keyless message with exit 0 and makes no API call; `remove` reports the removal result with exit 0, deletes only the specified present stored keys, preserves environment variables, and makes no API call. The contract and invariants define the expected result for each case.
+- **Reliability** is measured by repeating `status` without changing credentials and requiring the same result, and by requiring every named `set`, `status`, and `remove` success/refusal case to match its specified observable result, including the secret-storage effect and no-API-call behavior. Pass/fail is determined per named case; all named cases must match. No latency or availability target is imposed.
+- **Other ISO/IEC 25010 characteristics**: No requirement is imposed for any other characteristic.
