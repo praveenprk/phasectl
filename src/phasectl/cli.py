@@ -1429,11 +1429,6 @@ def graph(
             success = True
             for item in sessions:
                 rebuilt = _rebuild_session_graph(db_store, item, config)
-                if not rebuilt:
-                    print(
-                        f"warning: session graph not updated: {item['id']}",
-                        file=sys.stderr,
-                    )
                 success = rebuilt and success
             if not success:
                 raise typer.Exit(1)

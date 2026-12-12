@@ -107,4 +107,6 @@ def test_graph_rebuild_reports_failure_and_attempts_subsequent_sessions(
 
     assert result.exit_code == 1
     assert "warning: session graph not updated: OSError: simulated" in result.stderr
+    assert result.stderr.count("warning: session graph not updated:") == 1
+    assert "warning: session graph not updated: failed" not in result.stderr
     assert attempted == ["failed", "subsequent"]
