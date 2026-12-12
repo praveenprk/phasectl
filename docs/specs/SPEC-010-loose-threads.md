@@ -25,3 +25,29 @@ Refuses    : If no repository resolves, stderr receives `no repo: pass --path <d
 - Missing-key synthesis is covered as successful and quiet, but output without `--quiet`, other missing-key sources, and the intended user-facing treatment of the help text's "Requires the API key" statement remain open.
 - Synthesis payload contents remain untested: exclusion of uncommitted files and worktrees, the eight-branch limit, inclusion of stashes and branches with positive ahead counts, and first-line-only result.
 - The handler's Git calls are read-only and use a five-second timeout, but no test verifies command arguments or that the repository is unchanged. The separate app callback can create a default config and can write/rebuild an unsynced session graph in SQLite/graph storage; tests would be needed to characterize those effects independently of the handler.
+
+## Quality measures (ENG-STD-007)
+
+### Functional suitability
+
+For every specified loose-thread classification, repository-resolution path,
+base-branch traversal/fallback case, output mode, and refusal scenario, the
+observable output and exit behavior MUST match the contract and applicable
+INV-010 invariants. This includes the documented empty/default collection
+results for Git command errors and timeouts, and the stated stderr message and
+exit status for repository refusals.
+
+### Reliability
+
+Running the same `loose` command twice against unchanged repository state and
+the same configuration MUST yield the same observable result. This measure
+covers the command's output and exit behavior; it imposes no latency or
+availability target.
+
+### Pass/fail
+
+Each named contract or invariant case passes only when its specified
+observable result, including exit behavior where specified, is produced.
+Quality passes when every named case matches its specified observable result;
+any mismatch is a failure. No requirement is imposed for the other ISO/IEC
+25010 characteristics.
