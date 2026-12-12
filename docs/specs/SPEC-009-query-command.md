@@ -18,7 +18,6 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 - INV-009-09: When the indexer exits 0 with empty stdout, the command prints `[no matches]` and exits 0 in both human and `--json` modes. Test: `tests.test_spec009_query.test_inv_009_05_empty_result_prints_no_matches_in_both_modes`.
 
 ## Open points
-- When the indexer exits 0 with empty stdout, both modes print `[no matches]`; in `--json` mode this is not valid JSON.
 - The command recognizes an indexer failure by the literal prefix `[indexer`, so a successful indexer whose stdout begins with that text is reported on stderr and exits 4.
 - The index path is not verified to exist. A stale or deleted `index_path` is passed to the indexer, and the resulting failure is reported only as an indexer error with exit 4.
 - The indexer command is `[tools].indexer_command` split with `shlex`; only its first token is checked on `PATH`, and the 15-second timeout applies to the whole subprocess.
