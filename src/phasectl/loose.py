@@ -82,6 +82,8 @@ def get_uncommitted(repo: str) -> dict:
                 removed = int(removed_s) if removed_s != "-" else 0
             except ValueError:
                 continue
+            if " => " in path:
+                path = path.rsplit(" => ", 1)[1]
             line_counts[path] = (added, removed)
 
     files = []
