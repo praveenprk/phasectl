@@ -60,6 +60,10 @@ Progress  : SPEC-007's register-only behavior is now pinned by
              SPEC-001 quality measures are stated in that SPEC and reflected
              in the ICS; SPEC-002..006 quality measures remain outstanding,
              while SPEC-011 now also states its measures.
+             SPEC-009 quality measures are stated against named invariants
+             and focused cases in tests/test_spec009_query.py. This is quality
+             documentation progress only; it does not resolve the lifecycle
+             violation recorded here.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001

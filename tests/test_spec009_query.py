@@ -95,3 +95,38 @@ def test_inv_009_04_query_refuses_nonzero_indexer_result(monkeypatch):
 
     assert result.exit_code == 4
     assert result.stderr == "[indexer error: unavailable]\n"
+
+
+def test_inv_009_05_query_refuses_missing_symbol(monkeypatch):
+    runner, calls = query_env(monkeypatch)
+
+    result = runner.invoke(cli.app, ["query"])
+
+    assert result.exit_code == 2
+    assert "Usage: root query" in result.stderr
+    assert "Error" in result.stderr
+    assert calls == []
+
+
+def test_inv_009_06_query_recovers_after_indexer_exception(monkeypatch):
+    runner, calls = query_env(monkeypatch)
+    attempts = 0
+
+    def fail_once_then_succeed(argv, **kwargs):
+        nonlocal attempts
+        attempts += 1
+        calls.append((argv, kwargs))
+        if attempts == 1:
+            raise OSError("temporary failure")
+        return subprocess.CompletedProcess(argv, 0, "Alpha\n", "")
+
+    monkeypatch.setattr(tools.subprocess, "run", fail_once_then_succeed)
+
+    first = runner.invoke(cli.app, ["query", "Alpha"])
+    second = runner.invoke(cli.app, ["query", "Alpha"])
+
+    assert first.exit_code == 4
+    assert first.stderr == "[indexer error: temporary failure]\n"
+    assert second.exit_code == 0
+    assert second.stdout == "Alpha\n"
+    assert len(calls) == 2
