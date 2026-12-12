@@ -1,5 +1,5 @@
 # SPEC-007 — `index`: index a project and register its path
-RFC: none (backfill, ENG-STD-002 §4.1; V-ENG-002-01) · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
+RFC: none (backfill, ENG-STD-002 §4.1; V-ENG-002-03) · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
 
 ## Contract (ENG-STD-003 §6)
 Accepts    : `phasectl index [--project P|-p P] [--path PATH] [--register-only] [--quiet|-q]`. `--project` names the project the index path is stored under; it defaults to `defaults.project` from config, and then to the project inferred from the current directory. `--path` is the absolute or relative path to the project root; when it is omitted, the path previously stored for the project is re-indexed. `--register-only` stores the path without invoking any indexer. `--quiet`/`-q` suppresses the progress lines on stderr.

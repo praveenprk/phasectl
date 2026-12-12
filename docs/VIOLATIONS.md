@@ -22,6 +22,7 @@
 | V-ENG-006-01 | ENG-STD-006 §1 | HIGH | RESOLVED |
 | V-ENG-005-02 | ENG-STD-005 §1.3 | HIGH (proposed) | RESOLVED |
 | V-ENG-002-02 | ENG-STD-002 §1.1, §4.1 | CRITICAL (proposed) | RESOLVED |
+| V-ENG-002-03 | ENG-STD-002 §4.1 | HIGH | OPEN |
 | V-ENG-006-02 | ENG-STD-006 §2.4 | HIGH (proposed) | RESOLVED |
 | V-ENG-004-03 | ENG-STD-004 §0, §6.1 | HIGH | RESOLVED |
 | V-ENG-008-01 | ENG-STD-008 security | HIGH | RESOLVED |
@@ -56,6 +57,21 @@ Fix       : Close the six DRAFT SPECs through the required gates and map the rem
 Progress  : SPEC-007's register-only behavior is now pinned by
              tests/test_spec007_index.py.
 When      : Before the next feature.
+Status    : OPEN
+Anchor    : DECISION-001
+
+### V-ENG-002-03
+SPEC says : ENG-STD-002 §4.1 — a backfilled SPEC records the contract and its
+            quality measures without contradicting that contract.
+Code does : SPEC-007's quality measures required uncontracted repeated-registration
+            behavior and conflicted with INV-007-01 and the documented invocation
+            side effects.
+Severity  : HIGH
+Impact    : Acceptance checks derived from the SPEC could reject behavior the
+            contract permits or accept behavior it does not specify.
+Fix       : Align the measures with the contract, identify the optional graph
+            warning in stderr checks, and cite this distinct violation.
+When      : 2026-12-12
 Status    : OPEN
 Anchor    : DECISION-001
 
