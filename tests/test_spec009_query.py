@@ -39,6 +39,20 @@ def test_inv_009_01_query_prints_human_matches(monkeypatch):
     ]
 
 
+def test_query_is_repeatable_for_unchanged_fixture(monkeypatch):
+    runner, calls = query_env(monkeypatch)
+
+    first = runner.invoke(cli.app, ["query", "Alpha"])
+    second = runner.invoke(cli.app, ["query", "Alpha"])
+
+    assert (first.exit_code, first.stdout, first.stderr) == (
+        second.exit_code,
+        second.stdout,
+        second.stderr,
+    )
+    assert calls[0] == calls[1]
+
+
 def test_inv_009_02_query_json_passes_flag_and_prints_raw_result(monkeypatch):
     runner, calls = query_env(monkeypatch)
 

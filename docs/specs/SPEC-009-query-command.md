@@ -23,6 +23,6 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 
 ## Quality measures (ENG-STD-007)
 
-- **Functional suitability:** For every query success, empty-result, malformed-input, and indexer-failure case specified by this contract, the command's observable stdout, stderr, exit code, and subprocess behavior MUST match the stated result. This includes whether the indexer runs and the argv and timeout behavior where specified. An unspecified behavior is not a pass or fail criterion.
-- **Reliability:** Repeated identical queries against unchanged indexed data MUST return the same result. For every named case above, pass means every specified observable result matches this contract; any mismatch is fail.
+- **Functional suitability:** Measure contract coverage by running the four invariant tests named below. Each test passes only when its stated stdout, stderr, exit code, and subprocess behavior match this contract; a mismatch fails. These tests cover human success, JSON success, missing-index refusal, and nonzero-indexer refusal. The contract defines no malformed-input behavior, so malformed input is not a measured case.
+- **Reliability:** Measure fault handling with the missing-index and nonzero-indexer refusal tests named below: each must produce the specified refusal and exit code, and missing-index refusal must not invoke the indexer. Measure repeatability by running the human-success case twice against the same fixture and requiring identical output, exit code, and argv. Timeout, recovery after a process interruption, and service availability have no requirement because this command contract does not define those behaviors.
 - No requirement is imposed for the other ISO/IEC 25010 characteristics.
