@@ -189,3 +189,17 @@ Reason  : The CLI, indexer binary, and field-test runner are distinct tools
           with separate execution contracts.
 Risk    : none recorded
 Status  : ACCEPTED
+
+---
+
+## ENG-DEC-011 — Record field-test environment evidence
+
+Refs    : docs/conformance/phasectl-ICS.md; eng-principles ENG-DEC-011
+Decision: Assess the field-test runner's environment and exit-status evidence
+          in the ICS. The Bash shebang selects an interpreter, not a minimum
+          shell environment. Documented CLI exit codes do not establish the
+          field-test runner's exit-status documentation.
+Reason  : Keep conformance evidence scoped to what the cited documentation
+          and runner establish.
+Risk    : The runner's exit statuses remain a documentation gap.
+Status  : RECORDED

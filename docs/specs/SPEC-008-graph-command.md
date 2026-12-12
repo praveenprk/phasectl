@@ -12,12 +12,23 @@ INV-008-02 — Rebuilding an already-synced closed session MUST be idempotent: a
 INV-008-03 — A rebuild MUST use the session's stored close-time `graph_summary` snapshot rather than the stored `final_summary`, so a model-derived close summary MUST NOT add RFC or DECISION links that the snapshot did not reference. Verified by: tests/test_q004_graph_synced.py::test_rebuild_after_summarize_uses_the_close_snapshot
 INV-008-04 — `graph --rebuild` for an unknown session MUST print `Session not found: <session>` on stderr and exit 1. Verified by: tests/test_q004_graph_synced.py::test_graph_rebuild_unknown_session_reports_it
 INV-008-05 — `graph --rebuild` for an open session MUST print a message naming the session and stating that only closed sessions can be rebuilt, on stderr, and exit 1. Verified by: tests/test_q004_graph_synced.py::test_graph_rebuild_open_session_reports_it
+INV-008-06 — The display JSON MUST include only sessions matching the selected project, in descending `created_at` order; if the graph file is missing, it MUST return `{"sessions": []}`. Verified by: tests/test_spec008_graph.py::test_graph_json_filters_project_and_orders_sessions_descending, tests/test_spec008_graph.py::test_graph_json_for_missing_file_returns_empty_sessions
 
 ## Open points
-- The display path — project filtering, JSON and human output, the missing-graph-file message, the empty-graph message and session ordering — has no focused test; its behaviour is described from the source only.
+- The display path's project filtering, descending session ordering and missing-file JSON-empty response have focused tests (INV-008-06). JSON formatting beyond that response, human output, the empty-existing-graph response, the missing-file human message, and the graph query failure path remain without focused tests.
 - The `Graph query failed: <exception>` path and the treatment of a malformed or unreadable graph file as empty have no test.
 - `--rebuild` with no `SESSION` (rebuild every closed session) and the failure path where one rebuild returns false have no focused test.
 - `--quiet` is accepted but unused; the SPEC does not claim it suppresses or changes any output.
 - A rebuild saves nodes and edges through separate writes, so a failure part-way through can leave the graph partial; the SPEC does not claim atomicity. V-ENG-004-01 records graph divergence after a failed write generally.
 - `--rebuild` ignores `--project`, `--json` and `--quiet`; each rebuilt session's project comes from its stored SQLite row.
 - The automatic retry of unsynced graphs performed by other commands (`_retry_unsynced_graphs`) is outside this command's contract.
+
+## Quality measures (ENG-STD-007)
+
+**Functional suitability:** For the cases explicitly specified by this contract and its invariants, the observable output, exit code and graph/SQLite effects MUST match the stated result. On the display path, the handler itself does not write SQLite or graph data; the invocation may still retry unsynced graph writes before the handler runs, as stated in the contract. A rebuild writes graph data and graph-sync state as specified. Rebuilt RFC nodes use status `in-progress` and an empty title; rebuilt Decision nodes use an empty summary. This measure does not imply that stores remain unchanged when an invocation retries an unsynced graph.
+
+**Reliability:** For an already-synced closed session, repeating `graph --rebuild SESSION` MUST leave the graph's node set, node attributes, edges and edge attributes unchanged, as required by INV-008-02. This measure is limited to that idempotence case; it makes no claim that every rebuild from identical SQLite input produces an identical graph state. It does not claim atomicity for a failed rebuild.
+
+**Pass/fail:** Pass only when every named case matches its specified observable result; any mismatch in output, exit code, or graph/SQLite effects is a failure. No latency or availability target is imposed.
+
+No requirement is imposed for the other ISO/IEC 25010 characteristics.

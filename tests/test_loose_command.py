@@ -36,6 +36,155 @@ def loose_env(monkeypatch, tmp_path):
     return CliRunner(), repo, config
 
 
+@pytest.fixture
+def loose_git_repo(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(
+        ["git", "init", "-b", "topic", str(repo)], check=True, capture_output=True
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "config", "user.email", "test@example.com"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "config", "user.name", "Test"],
+        check=True,
+        capture_output=True,
+    )
+    (repo / "tracked").write_text("content")
+    subprocess.run(
+        ["git", "-C", str(repo), "add", "tracked"], check=True, capture_output=True
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-m", "initial"],
+        check=True,
+        capture_output=True,
+    )
+    return repo
+
+
+def test_loose_collect_requested_base_falls_back_to_master(loose_git_repo):
+    repo = loose_git_repo
+    subprocess.run(
+        ["git", "-C", str(repo), "branch", "master"],
+        check=True,
+        capture_output=True,
+    )
+
+    result = loose.collect(str(repo), base="missing")
+
+    assert result["base"] == "master"
+
+
+def test_loose_collect_default_base_prefers_main_to_master(loose_git_repo):
+    repo = loose_git_repo
+    subprocess.run(
+        ["git", "-C", str(repo), "branch", "main"],
+        check=True,
+        capture_output=True,
+    )
+    (repo / "master-only").write_text("distinct commit")
+    subprocess.run(
+        ["git", "-C", str(repo), "add", "master-only"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-m", "master commit"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "branch", "master"],
+        check=True,
+        capture_output=True,
+    )
+
+    result = loose.collect(str(repo))
+
+    assert result["base"] == "main"
+
+
+def test_loose_collect_uses_requested_base_when_available(loose_git_repo):
+    repo = loose_git_repo
+    subprocess.run(
+        ["git", "-C", str(repo), "branch", "requested-base"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "checkout", "requested-base"],
+        check=True,
+        capture_output=True,
+    )
+    (repo / "requested-base-only").write_text("distinct commit")
+    subprocess.run(
+        ["git", "-C", str(repo), "add", "requested-base-only"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-m", "requested base"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "checkout", "topic"],
+        check=True,
+        capture_output=True,
+    )
+    (repo / "topic-only").write_text("commit not in requested base")
+    subprocess.run(
+        ["git", "-C", str(repo), "add", "topic-only"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-m", "topic commit"],
+        check=True,
+        capture_output=True,
+    )
+
+    result = loose.collect(str(repo), base="requested-base")
+
+    assert result["base"] == "requested-base"
+    assert [branch["branch"] for branch in result["unmerged"]] == ["topic"]
+
+
+def test_loose_collect_master_falls_back_to_origin_head(loose_git_repo):
+    repo = loose_git_repo
+    subprocess.run(
+        ["git", "-C", str(repo), "update-ref", "refs/remotes/origin/main", "HEAD"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(repo),
+            "symbolic-ref",
+            "refs/remotes/origin/HEAD",
+            "refs/remotes/origin/main",
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+    result = loose.collect(str(repo), base="missing")
+
+    assert result["base"] == "origin/main"
+
+
+def test_loose_collect_without_any_base_has_no_unmerged_branches(loose_git_repo):
+    result = loose.collect(str(loose_git_repo), base="missing")
+
+    assert result["base"] is None
+    assert result["unmerged"] == []
+
+
 def test_loose_help_exposes_options_and_base_description(loose_env):
     runner, _, _ = loose_env
     result = runner.invoke(cli.app, ["loose", "--help"])

@@ -34,9 +34,9 @@
 SPEC says : ENG-STD-002 §1.1 — "All work passes through five gates, in order." A SPEC precedes TEST and BUILD.
 Code does : Six shipped commands have DRAFT backfill SPECs: close (SPEC-001), start (SPEC-002),
             chat (SPEC-003), status (SPEC-004), switch (SPEC-005), and check (SPEC-006).
-            The remaining commands without SPECs are graph, index, loose, query, auth set,
-            auth status, and auth remove. They describe current behaviour; the original design
-            lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed).
+            SPEC-007..011 describe index, graph, query, loose and auth (including auth set,
+            auth status and auth remove); no shipped commands remain without SPECs. The original
+            design lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed).
 Severity  : HIGH
 Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
             RFC-001; only SPEC-004..006 say "RFC: none". In SPEC-004,
@@ -45,14 +45,21 @@ Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
             tests in tests/test_spec004_status.py; INV-004-01 and -04..06 are
             also covered by the field test. INV-004-08 observes SQLite rows
             and stubs the graph write function. INV-006-01 has a focused
-            guard test in tests/test_spec006_check.py. Remaining gaps leave
+            guard test in tests/test_spec006_check.py. INV-006-06 has focused
+            initialization and existing-store migration tests there that
+            verify database rows and graph data remain unchanged. Remaining gaps leave
             behaviour without adequate test evidence. A behaviour change
             cannot yet be checked against a fully gated contract.
-Fix       : Backfill SPECs for the remaining commands, then close the six DRAFT SPECs through the
-            required gates and map the remaining tests to INV ids. INV-006-01
+Fix       : Close the six DRAFT SPECs through the required gates and map the remaining tests to
+            INV ids. INV-006-01
             has a focused guard test in
             tests/test_spec006_check.py. The backfills describe current behaviour;
             they do not replace the RFC/SPEC gates for future changes.
+Progress  : SPEC-007's register-only behavior is now pinned by
+              tests/test_spec007_index.py.
+             SPEC-001 quality measures are stated in that SPEC and reflected
+             in the ICS; SPEC-002..006 quality measures remain outstanding,
+             while SPEC-011 now also states its measures.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
