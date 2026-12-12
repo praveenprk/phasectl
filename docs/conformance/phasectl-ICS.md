@@ -18,7 +18,7 @@ show closed sessions and their linked RFCs and DECISIONs), SPEC-009 (`query`:
 search the indexed symbols of a project), SPEC-010 (`loose`: list outstanding
 work in a Git repository), and SPEC-011 (`auth`: store, report and remove the
 LLM API key) are DRAFT. SPEC-001..003 are under RFC-001 and DECISION-006;
-SPEC-004..006 are backfills under V-ENG-002-01 with no RFC. Per-invariant rows
+SPEC-004..011 are backfills under V-ENG-002-01 with no RFC. Per-invariant rows
 start here once a SPEC is closed.
 
 ## eng-principles standards
