@@ -1,4 +1,5 @@
 import json
+from builtins import open as builtin_open
 
 from typer.testing import CliRunner
 
@@ -51,6 +52,33 @@ def test_graph_json_filters_project_and_orders_sessions_descending(
 def test_graph_json_for_missing_file_returns_empty_sessions(tmp_path, monkeypatch):
     graph_path = _environment(tmp_path, monkeypatch)
     assert not graph_path.exists()
+
+    result = CliRunner().invoke(app, ["graph", "--json"])
+
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output) == {"sessions": []}
+
+
+def test_graph_json_for_malformed_file_returns_empty_sessions(tmp_path, monkeypatch):
+    graph_path = _environment(tmp_path, monkeypatch)
+    graph_path.write_text("{not valid json")
+
+    result = CliRunner().invoke(app, ["graph", "--json"])
+
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output) == {"sessions": []}
+
+
+def test_graph_json_for_unreadable_file_returns_empty_sessions(tmp_path, monkeypatch):
+    graph_path = _environment(tmp_path, monkeypatch)
+
+    def unreadable_open(path, *args, **kwargs):
+        if path == str(graph_path):
+            raise OSError("simulated read failure")
+        return builtin_open(path, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.open", unreadable_open)
+    graph_path.write_text("{}")
 
     result = CliRunner().invoke(app, ["graph", "--json"])
 
