@@ -3,7 +3,7 @@ RFC: RFC-001 · Status: DRAFT · Quality characteristics constrained (ENG-STD-00
 
 ## Quality measures (ENG-STD-007)
 
-Functional suitability is measured only against INV-002-01..14 and their cited tests, limited to each invariant's specified behavior.
+Functional suitability is measured only against INV-002-01 through INV-002-10, INV-002-11, and INV-002-12 through INV-002-14 and their cited tests, limited to each invariant's specified behavior.
 
 Reliability is measured only against the failure and state-preservation cases in INV-002-08, INV-002-09, and INV-002-11 and their cited tests. This measure does not establish reliability outside those cases.
 
