@@ -12,6 +12,7 @@ Refuses    : Any subsystem check that raises an exception is recorded as `fail` 
 - Reliability: measured by whether subsystem exceptions are reported as failed rows, later checks still run, and exit status follows the presence of failed rows; verified by INV-006-02 and -03 and their cited tests.
 - Performance efficiency: No requirement.
 - Compatibility: No requirement.
+- Usability: No requirement.
 - Interaction capability: No requirement.
 - Security: No requirement.
 - Maintainability: No requirement.
