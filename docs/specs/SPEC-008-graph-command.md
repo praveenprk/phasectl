@@ -16,7 +16,7 @@ INV-008-06 — The display JSON MUST include only sessions matching the selected
 INV-008-07 — Human output MUST print each matching session, in descending `created_at` order, with its session header followed by all of its RFC lines and then all of its DECISION lines. Verified by: tests/test_spec008_graph.py::test_graph_human_output_lists_session_then_rfcs_then_decisions
 
 ## Open points
-- The display path's project filtering, descending session ordering and missing-file JSON-empty response have focused tests (INV-008-06). JSON formatting beyond that response, the empty-existing-graph response, the missing-file human message, and the graph query failure path remain without focused tests.
+- The display path's project filtering, descending session ordering and missing-file JSON-empty response have focused tests (INV-008-06). Human output's project filtering is not explicitly tested. JSON formatting beyond that response, the empty-existing-graph response, the missing-file human message, and the graph query failure path remain without focused tests.
 - The `Graph query failed: <exception>` path and the treatment of a malformed or unreadable graph file as empty have no test.
 - `--rebuild` with no `SESSION` (rebuild every closed session) and the failure path where one rebuild returns false have no focused test.
 - `--quiet` is accepted but unused; the SPEC does not claim it suppresses or changes any output.

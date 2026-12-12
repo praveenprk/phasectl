@@ -65,6 +65,7 @@ def test_graph_human_output_lists_session_then_rfcs_then_decisions(
     graph = GraphStore(str(graph_path))
     graph.save_session_node("session-1", "proj", "2026-03-14T12:00:00")
     graph.save_session_node("session-2", "proj", "2026-03-15T12:00:00")
+    graph.save_session_node("other-project", "elsewhere", "2026-03-16T12:00:00")
     graph.save_rfc("RFC-123", "proj", "in-progress", "Graph output")
     graph.save_rfc("RFC-124", "proj", "draft", "More graph output")
     graph.save_decision("DECISION-456", "proj", "Keep output stable")
@@ -75,6 +76,8 @@ def test_graph_human_output_lists_session_then_rfcs_then_decisions(
     graph.link_session_rfc("session-2", "RFC-124")
     graph.link_session_decision("session-2", "DECISION-456")
     graph.link_session_decision("session-2", "DECISION-457")
+    graph.link_session_rfc("other-project", "RFC-124")
+    graph.link_session_decision("other-project", "DECISION-457")
     graph.close()
 
     result = CliRunner().invoke(app, ["graph", "--project", "proj"])
