@@ -21,3 +21,15 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 - The 120-second timeout applies to each of the `index` and `init` subprocess calls, so the `init` fallback can double the wall-clock time of one invocation.
 - `_load_config` writes the default config file when it is absent, and the app callback retries unsynced session graphs before the command runs, so an `index` invocation can create the config file and can emit `warning: session graph not updated: <Type>: <exception>` on stderr; neither is part of the `index` contract.
 - `--quiet`/`-q` suppresses the progress lines on stderr only; the stdout summary and every refusal message are unaffected.
+
+## Quality measures (ENG-STD-007)
+
+### Functional suitability and reliability
+
+For each named success and refusal case in the contract above, check its specified observable results: stdout and stderr, exit code, config writes (including the absence of writes on refusal), and whether the indexer is invoked. Register-only success MUST store the absolute path and MUST invoke no indexer. Each specified refusal MUST produce its stated output and exit code, make no specified path write, and follow its stated indexer-invocation behavior.
+
+Repeated registration of the same existing path for the same project MUST leave the stored `projects.<project>.index_path` value unchanged and MUST still invoke no indexer.
+
+Pass only if every named case matches its stated observable result; fail if any case differs. No latency or availability target is imposed.
+
+No requirement is imposed for the other ISO/IEC 25010 characteristics.
