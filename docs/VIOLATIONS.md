@@ -74,7 +74,11 @@ Fix       : Align the measures with the contract, identify the optional graph
 When      : 2026-12-12
 Status    : RESOLVED — 2026-12-12, SPEC-007 quality measures aligned with
             contract and stderr warning allowance (1d75e38); distinct anchor
-            recorded in 98dd56d. Focused tests: tests/test_spec007_index.py.
+            recorded in 98dd56d. Focused evidence for the named register-only
+            success and missing-path refusal cases:
+            tests/test_inv_007_01_register_only_stores_absolute_path_without_indexing
+            and tests/test_quality_missing_path_refusal_has_no_path_write_or_indexer_call
+            in tests/test_spec007_index.py.
 Anchor    : DECISION-001
 
 ### V-ENG-004-01
