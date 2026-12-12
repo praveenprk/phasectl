@@ -61,11 +61,13 @@ these named tests pass.
 
 For reliability, run `uv run --extra dev pytest -q tests/test_loose_command.py`
 ten consecutive times under the same configuration and repository state.
-Reliability passes only if every run passes and each test's deterministic
-collection, exit behavior, and rendering are identical across runs, ignoring
-only the synthesized line when present. The identical-Git-command-outcomes
-condition in the Reliability measure applies; runs with differing Git command
-errors or timeouts do not establish or fail this result and must be repeated
-under matching outcomes. Open-point behaviors without a named test are
-unassessed, not passing or failing. No requirement is imposed for the other
-ISO/IEC 25010 characteristics.
+For each test case, compare its deterministic collection and rendered output
+between its executions across the ten runs; do not compare one test case's
+output with another test case's output. Reliability passes only if every run
+passes and, for each test case, its collection, exit behavior, and rendering
+are identical across runs, ignoring only the synthesized line when present.
+The identical-Git-command-outcomes condition in the Reliability measure
+applies; runs with differing Git command errors or timeouts do not establish
+or fail this result and must be repeated under matching outcomes. Open-point
+behaviors without a named test are unassessed, not passing or failing. No
+requirement is imposed for the other ISO/IEC 25010 characteristics.
