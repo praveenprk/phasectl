@@ -9,10 +9,17 @@ Baseline: origin/main 4c7bda8ecb310de764a8752b72b74df0587c1a4a. `uv run --extra 
 
 ## phasectl SPECs
 
-SPEC-001 (`close`), SPEC-002 (`start`), SPEC-003 (`chat`), SPEC-004 (`status`),
-SPEC-005 (`switch`), and SPEC-006 (`check`) are DRAFT. SPEC-001..003 are under
-RFC-001 and DECISION-006; SPEC-004..006 are backfills under V-ENG-002-01 with
-no RFC. Per-invariant rows start here once a SPEC is closed.
+SPEC-001 (`close`: deterministic session snapshot), SPEC-002 (`start`: session
+handoff context), SPEC-003 (`chat`: context assembly and compression),
+SPEC-004 (`status`: report session state), SPEC-005 (`switch`: change the
+active session phase), SPEC-006 (`check`: report subsystem health),
+SPEC-007 (`index`: index a project and register its path), SPEC-008 (`graph`:
+show closed sessions and their linked RFCs and DECISIONs), SPEC-009 (`query`:
+search the indexed symbols of a project), SPEC-010 (`loose`: list outstanding
+work in a Git repository), and SPEC-011 (`auth`: store, report and remove the
+LLM API key) are DRAFT. SPEC-001..003 are under RFC-001 and DECISION-006;
+SPEC-004..011 are backfills under V-ENG-002-01 with no RFC. Per-invariant rows
+start here once a SPEC is closed.
 
 ## eng-principles standards
 

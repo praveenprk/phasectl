@@ -32,14 +32,14 @@
 
 ### V-ENG-002-01
 SPEC says : ENG-STD-002 §1.1 — "All work passes through five gates, in order." A SPEC precedes TEST and BUILD.
-Code does : Six shipped commands have DRAFT backfill SPECs: close (SPEC-001), start (SPEC-002),
-            chat (SPEC-003), status (SPEC-004), switch (SPEC-005), and check (SPEC-006).
-            SPEC-007..011 describe index, graph, query, loose and auth (including auth set,
-            auth status and auth remove); no shipped commands remain without SPECs. The original
-            design lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed).
+Code does : Eleven shipped commands have DRAFT backfill SPECs: close (SPEC-001), start (SPEC-002),
+            chat (SPEC-003), status (SPEC-004), switch (SPEC-005), check (SPEC-006), index
+            (SPEC-007), graph (SPEC-008), query (SPEC-009), loose (SPEC-010), and auth
+            (SPEC-011, including auth set, auth status and auth remove). The original design
+            lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed).
 Severity  : HIGH
-Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
-            RFC-001; only SPEC-004..006 say "RFC: none". In SPEC-004,
+Impact    : The eleven backfilled command SPECs remain DRAFT. SPEC-001..003 cite
+            RFC-001; SPEC-004..011 say "RFC: none". In SPEC-004,
             INV-004-02 remains verified by focused tests and the field test.
             INV-004-01, -03, -04, -05, -06, -07, -08 and -09 have focused
             tests in tests/test_spec004_status.py; INV-004-01 and -04..06 are
@@ -51,7 +51,7 @@ Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
             progress: SPEC-010 now maps its Git timeout and nonzero-exit
             handling to focused tests; the remaining gaps and DRAFT status
             are unchanged.
-Fix       : Close the six DRAFT SPECs through the required gates and map the remaining tests to
+Fix       : Close the eleven DRAFT SPECs through the required gates and map the remaining tests to
             INV ids. INV-006-01
             has a focused guard test in
             tests/test_spec006_check.py. The backfills describe current behaviour;
