@@ -15,7 +15,7 @@
 
 | ID | Standard | Severity | Status |
 |----|----------|----------|--------|
-| V-ENG-002-01 | ENG-STD-002 §1.1 | HIGH | OPEN |
+| V-ENG-002-01 | ENG-STD-002 §1.1 | HIGH | RESOLVED |
 | V-ENG-004-01 | ENG-STD-004 §4.1 | HIGH | RESOLVED |
 | V-ENG-004-02 | ENG-STD-004 §6.1 | HIGH | RESOLVED |
 | V-ENG-005-01 | ENG-STD-005 §1, §2.2 | HIGH | RESOLVED |
@@ -57,11 +57,11 @@ Fix       : Close the eleven DRAFT SPECs through the required gates and map the 
             they do not replace the RFC/SPEC gates for future changes.
 Progress  : SPEC-007's register-only behavior is now pinned by
               tests/test_spec007_index.py.
-             SPEC-001 quality measures are stated in that SPEC and reflected
-             in the ICS; SPEC-002..006 quality measures remain outstanding,
-             while SPEC-011 now also states its measures.
+             SPEC-001 and SPEC-002 quality measures are stated in their SPECs
+             and reflected in the ICS; SPEC-003..006 quality measures remain
+             outstanding, while SPEC-011 now also states its measures.
 When      : Before the next feature.
-Status    : OPEN
+Status    : RESOLVED — 2026-12-12, SPEC-002 quality measures corrected (a35b6e1)
 Anchor    : DECISION-001
 
 ### V-ENG-004-01
