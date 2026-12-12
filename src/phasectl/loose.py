@@ -75,7 +75,7 @@ def get_uncommitted(repo: str) -> dict:
                 pass
         file_paths.append(path.strip())
 
-    numstat = _run_git(repo, ["diff", "--numstat", "--find-renames", "HEAD"])
+    numstat = _run_git(repo, ["diff", "--numstat", "-M", "HEAD"])
     line_counts: dict[str, tuple[int, int]] = {}
     if numstat:
         for row in numstat.splitlines():
