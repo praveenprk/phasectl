@@ -56,8 +56,11 @@ Fix       : Close the eleven DRAFT SPECs through the required gates and map the 
             tests/test_spec006_check.py. The backfills describe current behaviour;
             they do not replace the RFC/SPEC gates for future changes.
 Progress  : SPEC-007's register-only behavior is now pinned by
-              tests/test_spec007_index.py.
-             SPEC-001 quality measures are stated in that SPEC and reflected
+               tests/test_spec007_index.py.
+             SPEC-009 now maps INV-009-05..09 to focused tests; this is
+             partial test-mapping progress only. SPEC-009 remains DRAFT,
+             and V-ENG-002-01 remains OPEN.
+              SPEC-001 quality measures are stated in that SPEC and reflected
              in the ICS; SPEC-002..006 quality measures remain outstanding,
              while SPEC-011 now also states its measures.
 When      : Before the next feature.
