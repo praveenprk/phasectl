@@ -1430,6 +1430,13 @@ def graph(
             for item in sessions:
                 success = _rebuild_session_graph(db_store, item, config) and success
             if not success:
+                graph_path = get_graph_path(config)
+                print(
+                    f"warning: graph rebuild failed; graph file {graph_path} may be "
+                    "incomplete. Repair or remove it, then rerun "
+                    "`phasectl graph --rebuild`.",
+                    file=sys.stderr,
+                )
                 raise typer.Exit(1)
             return
         finally:

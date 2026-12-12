@@ -146,6 +146,10 @@ def test_graph_rebuild_failure_attempts_later_session_and_exits_one(
     result = CliRunner().invoke(app, ["graph", "--rebuild"])
 
     assert result.exit_code == 1
+    assert str(tmp_path / "graph.json") in result.stderr
+    assert (
+        "Repair or remove it, then rerun `phasectl graph --rebuild`." in result.stderr
+    )
     assert attempts.index(failed["id"]) < attempts.index(later["id"])
     assert store.get_session(failed["id"])["graph_synced"] == 0
     assert store.get_session(later["id"])["graph_synced"] == 1
