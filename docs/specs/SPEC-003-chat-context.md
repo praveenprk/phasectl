@@ -11,7 +11,7 @@ RFC: RFC-001 · Status: DRAFT · Quality characteristics constrained (ENG-STD-00
 - Security: No requirement.
 - Maintainability: No requirement.
 - Flexibility: No requirement.
-- Safety: No requirement.
+- Safety: Constrained by the refusal requirement in INV-003-08; measured by pass/fail of `tests/test_spec003_chat.py::test_inv_003_08_no_active_session`, which checks the specified refusal exit code. This establishes only that invariant example, not overall safety.
 
 ## Contract (ENG-STD-003 §6)
 Accepts    : `phasectl chat MESSAGE [--model M] [--quiet] [--prior-session-memory] [--compress]`, with optional stdin. One active session.
