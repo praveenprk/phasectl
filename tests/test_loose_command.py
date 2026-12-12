@@ -380,9 +380,7 @@ def test_get_uncommitted_rename_uses_destination_path_with_numstat(tmp_path):
         ["git", "-C", str(repo), "config", "user.email", "test@example.com"],
         check=True,
     )
-    subprocess.run(
-        ["git", "-C", str(repo), "config", "user.name", "Test"], check=True
-    )
+    subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True)
     (repo / "old.txt").write_text("first\nsecond\nthird\n")
     subprocess.run(["git", "-C", str(repo), "add", "old.txt"], check=True)
     subprocess.run(["git", "-C", str(repo), "commit", "-m", "initial"], check=True)
