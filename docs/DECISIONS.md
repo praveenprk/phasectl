@@ -175,3 +175,17 @@ Risk    : An agent could claim an acceptance the governor never gave.
           given; the reviewing session checks it; the change is limited to
           recording it; and the governor can revert or supersede it.
 Status  : ACCEPTED (governor, 2026-11-26, by merging #27)
+
+---
+
+## ENG-DEC-011 — Record field-test environment evidence
+
+Refs    : docs/conformance/phasectl-ICS.md; eng-principles ENG-DEC-011
+Decision: Assess the field-test runner's environment and exit-status evidence
+          in the ICS. The Bash shebang selects an interpreter, not a minimum
+          shell environment. Documented CLI exit codes do not establish the
+          field-test runner's exit-status documentation.
+Reason  : Keep conformance evidence scoped to what the cited documentation
+          and runner establish.
+Risk    : The runner's exit statuses remain a documentation gap.
+Status  : RECORDED
