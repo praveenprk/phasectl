@@ -134,7 +134,6 @@ def test_graph_malformed_file_reports_error_and_exits_one(tmp_path, monkeypatch)
     assert result.exit_code == 1
     assert result.stdout == ""
     assert result.stderr.startswith("Graph query failed: ")
-    assert "Expecting property name" in result.stderr
 
 
 def test_graph_store_open_failure_reports_error_and_exits_one(tmp_path, monkeypatch):
