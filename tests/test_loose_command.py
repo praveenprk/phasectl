@@ -350,3 +350,39 @@ def test_loose_missing_api_key_is_successful_and_quiet(loose_env, monkeypatch):
     assert result.exit_code == 0
     assert "In flight across" not in result.stdout
     assert "Most stale:" not in result.stdout
+
+
+def test_get_uncommitted_reports_numstat_for_modified_file(monkeypatch):
+    outputs = iter(
+        [
+            " M tracked.txt\n",
+            "3\t2\ttracked.txt\n",
+        ]
+    )
+    monkeypatch.setattr(loose, "_run_git", lambda *args: next(outputs))
+
+    result = loose.get_uncommitted("/repo")
+
+    assert result == {
+        "dirty": True,
+        "count": 1,
+        "files": [{"path": "tracked.txt", "added": 3, "removed": 2}],
+    }
+
+
+def test_get_uncommitted_rename_uses_destination_path_without_numstat(monkeypatch):
+    outputs = iter(
+        [
+            "R  old.txt -> new.txt\n",
+            "4\t1\told.txt\n",
+        ]
+    )
+    monkeypatch.setattr(loose, "_run_git", lambda *args: next(outputs))
+
+    result = loose.get_uncommitted("/repo")
+
+    assert result == {
+        "dirty": True,
+        "count": 1,
+        "files": [{"path": "new.txt", "added": 0, "removed": 0}],
+    }
