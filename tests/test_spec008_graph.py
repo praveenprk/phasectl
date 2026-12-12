@@ -56,3 +56,25 @@ def test_graph_json_for_missing_file_returns_empty_sessions(tmp_path, monkeypatc
 
     assert result.exit_code == 0, result.output
     assert json.loads(result.output) == {"sessions": []}
+
+
+def test_graph_human_output_lists_session_then_rfcs_then_decisions(
+    tmp_path, monkeypatch
+):
+    graph_path = _environment(tmp_path, monkeypatch)
+    graph = GraphStore(str(graph_path))
+    graph.save_session_node("session-1", "proj", "2026-03-14T12:00:00")
+    graph.save_rfc("RFC-123", "proj", "in-progress", "Graph output")
+    graph.save_decision("DECISION-456", "proj", "Keep output stable")
+    graph.link_session_rfc("session-1", "RFC-123")
+    graph.link_session_decision("session-1", "DECISION-456")
+    graph.close()
+
+    result = CliRunner().invoke(app, ["graph", "--project", "proj"])
+
+    assert result.exit_code == 0, result.output
+    assert result.stdout == (
+        "Session session-1 (2026-03-14)\n"
+        "  RFC: RFC-123 [in-progress] Graph output\n"
+        "  DECISION: DECISION-456 Keep output stable\n"
+    )
