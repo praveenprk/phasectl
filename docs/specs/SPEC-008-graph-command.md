@@ -22,3 +22,13 @@ INV-008-06 — The display JSON MUST include only sessions matching the selected
 - A rebuild saves nodes and edges through separate writes, so a failure part-way through can leave the graph partial; the SPEC does not claim atomicity. V-ENG-004-01 records graph divergence after a failed write generally.
 - `--rebuild` ignores `--project`, `--json` and `--quiet`; each rebuilt session's project comes from its stored SQLite row.
 - The automatic retry of unsynced graphs performed by other commands (`_retry_unsynced_graphs`) is outside this command's contract.
+
+## Quality measures (ENG-STD-007)
+
+**Functional suitability:** For the cases explicitly specified by this contract and its invariants, the observable output, exit code and graph/SQLite effects MUST match the stated result. On the display path, the handler itself does not write SQLite or graph data; the invocation may still retry unsynced graph writes before the handler runs, as stated in the contract. A rebuild writes graph data and graph-sync state as specified. Rebuilt RFC nodes use status `in-progress` and an empty title; rebuilt Decision nodes use an empty summary. This measure does not imply that stores remain unchanged when an invocation retries an unsynced graph.
+
+**Reliability:** For an already-synced closed session, repeating `graph --rebuild SESSION` MUST leave the graph's node set, node attributes, edges and edge attributes unchanged, as required by INV-008-02. This measure is limited to that idempotence case; it makes no claim that every rebuild from identical SQLite input produces an identical graph state. It does not claim atomicity for a failed rebuild.
+
+**Pass/fail:** Pass only when every named case matches its specified observable result; any mismatch in output, exit code, or graph/SQLite effects is a failure. No latency or availability target is imposed.
+
+No requirement is imposed for the other ISO/IEC 25010 characteristics.
