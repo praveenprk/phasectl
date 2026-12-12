@@ -84,12 +84,13 @@ class ToolExecutor:
             return "[indexer unavailable — answer from context only]"
 
         args = arguments or {}
+        json_output = bool(args.get("json"))
         argv = [*command, "query", str(args.get("query", ""))]
 
         index_path = self._project_index_path(config)
         if index_path:
             argv += ["--path", index_path]
-        if args.get("json"):
+        if json_output:
             argv.append("--json")
 
         try:
@@ -104,7 +105,10 @@ class ToolExecutor:
             hint = stderr_tail[-1] if stderr_tail else str(proc.returncode)
             return f"[indexer error: {hint}]"
 
-        return (proc.stdout or "").strip() or "[no matches]"
+        output = (proc.stdout or "").strip()
+        if not output:
+            return "[]" if json_output else "[no matches]"
+        return output
 
     def close(self) -> None:
         pass

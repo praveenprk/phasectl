@@ -15,7 +15,7 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 - INV-009-06: When launching the indexer raises an exception, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_06_query_refuses_subprocess_exception`.
 - INV-009-07: When the indexer times out, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_07_query_refuses_timeout`.
 - INV-009-08: When the indexer exits nonzero, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_08_query_refuses_nonzero_indexer_exit`.
-- INV-009-09: When the indexer exits 0 with empty stdout, the command prints `[no matches]` and exits 0 in both human and `--json` modes. Test: `tests.test_spec009_query.test_inv_009_09_empty_result_prints_no_matches_in_both_modes`.
+- INV-009-09: When the indexer exits 0 with empty stdout, the command prints `[no matches]` in human mode or `[]` in `--json` mode, and exits 0. Test: `tests.test_spec009_query.test_inv_009_09_empty_result_prints_no_matches_in_both_modes`.
 
 ## Open points
 - The command recognizes an indexer failure by the literal prefix `[indexer`, so a successful indexer whose stdout begins with that text is reported on stderr and exits 4.

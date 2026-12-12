@@ -98,5 +98,5 @@ def test_inv_009_09_empty_result_prints_no_matches_in_both_modes(monkeypatch):
     assert human_result.exit_code == 0
     assert human_result.stdout == "[no matches]\n"
     assert json_result.exit_code == 0
-    assert json_result.stdout == "[no matches]\n"
+    assert json_result.stdout == "[]\n"
     assert calls[1][0][-1] == "--json"
