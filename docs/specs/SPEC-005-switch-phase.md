@@ -7,7 +7,7 @@ Guarantees : Loads the CLI configuration and opens the SQLite store, then resolv
 Refuses    : No project can be resolved → stderr `no project specified. Pass --project <name> or run from inside a project directory.`, exit 1. No active session is checked before the phase name → stderr `No active session. Run 'phasectl start' first.`, exit 3, even when `PH` is unknown. Only with an active session is an unknown phase checked → stderr `Phase 'PH' not found. Available phases: <comma-separated sorted phase names>`, exit 1; no session update or turn/graph write. The command-entry graph retry precedes these refusals and, when it fails, may print `warning: session graph not updated: <error>` on stderr.
 
 ## Quality measures (ENG-STD-007)
-- Functional suitability: each invariant is measured by its cited passing test.
+- Functional suitability: for each invariant cited below, the measure is its cited test or tests; this is evidence only when those tests pass.
 - Reliability: the tested reliability properties are limited to whether the targeted session's `closing_phase` is updated on success and remains unchanged on the specified refusals, as asserted by INV-005-01, -03 and -04 tests. These tests do not measure overall state integrity or setup side effects on refusal; no crash-recovery requirement is specified.
 - Performance efficiency, compatibility, interaction capability, security, maintainability, flexibility, and safety: no requirement.
 
