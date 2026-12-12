@@ -386,3 +386,30 @@ def test_get_uncommitted_rename_uses_destination_path_without_numstat(monkeypatc
         "count": 1,
         "files": [{"path": "new.txt", "added": 0, "removed": 0}],
     }
+
+
+def test_get_stashes_returns_only_formatted_rows_and_preserves_subject(monkeypatch):
+    monkeypatch.setattr(
+        loose,
+        "_run_git",
+        lambda *args: (
+            "stash@{0}|2 days ago|WIP: first change\n"
+            "malformed row\n"
+            "stash@{1}|3 weeks ago|WIP: second | with remainder\n"
+        ),
+    )
+
+    result = loose.get_stashes("/repo")
+
+    assert result == [
+        {
+            "ref": "stash@{0}",
+            "age_rel": "2 days ago",
+            "subject": "WIP: first change",
+        },
+        {
+            "ref": "stash@{1}",
+            "age_rel": "3 weeks ago",
+            "subject": "WIP: second | with remainder",
+        },
+    ]
