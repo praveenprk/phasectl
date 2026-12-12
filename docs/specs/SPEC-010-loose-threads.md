@@ -40,12 +40,16 @@ contract.
 
 ### Reliability
 
-For the same command arguments, configuration, and unchanged repository
-state, the deterministic collection and rendering MUST be identical across
-repeated invocations. With `--synthesize`, this requirement applies to the
-collected data, exit behavior, and all output other than the model-generated
-`Most stale: …` line; that line is explicitly nondeterministic and is not
-subject to this measure. No latency or availability target is imposed.
+For the same command arguments, configuration, unchanged repository state,
+and identical outcomes from each Git command, the deterministic collection
+and rendering MUST be identical across repeated invocations. Git command
+errors and timeouts may produce empty or missing collection results; when
+their occurrence or outcome differs between invocations, the resulting
+collection and rendering are not required to be identical. With
+`--synthesize`, this requirement applies to the collected data, exit
+behavior, and all output other than the model-generated `Most stale: …`
+line; that line is explicitly nondeterministic and is not subject to this
+measure. No latency or availability target is imposed.
 
 ### Pass/fail
 
