@@ -15,9 +15,10 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 - INV-009-06: When launching the indexer raises an exception, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_06_query_refuses_subprocess_exception`.
 - INV-009-07: When the indexer times out, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_07_query_refuses_timeout`.
 - INV-009-08: When the indexer exits nonzero, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_08_query_refuses_nonzero_indexer_exit`.
+- INV-009-09: When the indexer exits 0 with empty stdout, the command prints `[no matches]` and exits 0 in both human and `--json` modes. Test: `tests.test_spec009_query.test_inv_009_05_empty_result_prints_no_matches_in_both_modes`.
 
 ## Open points
-- When the indexer exits 0 with empty stdout, the result becomes `[no matches]` and is printed in both modes, so `--json` can emit a line that is not valid JSON.
+- When the indexer exits 0 with empty stdout, both modes print `[no matches]`; in `--json` mode this is not valid JSON.
 - The command recognizes an indexer failure by the literal prefix `[indexer`, so a successful indexer whose stdout begins with that text is reported on stderr and exits 4.
 - The index path is not verified to exist. A stale or deleted `index_path` is passed to the indexer, and the resulting failure is reported only as an indexer error with exit 4.
 - The indexer command is `[tools].indexer_command` split with `shlex`; only its first token is checked on `PATH`, and the 15-second timeout applies to the whole subprocess.

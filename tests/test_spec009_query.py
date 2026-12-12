@@ -81,3 +81,22 @@ def test_inv_009_04_query_refuses_nonzero_indexer_result(monkeypatch):
 
     assert result.exit_code == 4
     assert result.stderr == "[indexer error: unavailable]\n"
+
+
+def test_inv_009_05_empty_result_prints_no_matches_in_both_modes(monkeypatch):
+    runner, calls = query_env(monkeypatch)
+
+    def empty_result(argv, **kwargs):
+        calls.append((argv, kwargs))
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setattr(tools.subprocess, "run", empty_result)
+
+    human_result = runner.invoke(cli.app, ["query", "Alpha"])
+    json_result = runner.invoke(cli.app, ["query", "Alpha", "--json"])
+
+    assert human_result.exit_code == 0
+    assert human_result.stdout == "[no matches]\n"
+    assert json_result.exit_code == 0
+    assert json_result.stdout == "[no matches]\n"
+    assert calls[1][0][-1] == "--json"
