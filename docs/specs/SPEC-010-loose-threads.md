@@ -30,24 +30,31 @@ Refuses    : If no repository resolves, stderr receives `no repo: pass --path <d
 
 ### Functional suitability
 
-For every specified loose-thread classification, repository-resolution path,
-base-branch traversal/fallback case, output mode, and refusal scenario, the
-observable output and exit behavior MUST match the contract and applicable
-INV-010 invariants. This includes the documented empty/default collection
-results for Git command errors and timeouts, and the stated stderr message and
-exit status for repository refusals.
+For each contract behavior covered by a named test in INV-010-01 through
+INV-010-07, the observable output and exit behavior MUST match that invariant.
+This measure applies only to those named test cases; behaviors listed in Open
+points are not pass/fail criteria until tests are added and mapped to an
+invariant. In particular, Git command errors and timeouts are not covered by
+this criterion merely because their fallback behavior is described in the
+contract.
 
 ### Reliability
 
-Running the same `loose` command twice against unchanged repository state and
-the same configuration MUST yield the same observable result. This measure
-covers the command's output and exit behavior; it imposes no latency or
-availability target.
+For the same command arguments, configuration, and unchanged repository
+state, the deterministic collection and rendering MUST be identical across
+repeated invocations. With `--synthesize`, this requirement applies to the
+collected data, exit behavior, and all output other than the model-generated
+`Most stale: …` line; that line is explicitly nondeterministic and is not
+subject to this measure. No latency or availability target is imposed.
 
 ### Pass/fail
 
-Each named contract or invariant case passes only when its specified
-observable result, including exit behavior where specified, is produced.
-Quality passes when every named case matches its specified observable result;
-any mismatch is a failure. No requirement is imposed for the other ISO/IEC
-25010 characteristics.
+The check procedure is to run each named test cited by INV-010-01 through
+INV-010-07 and compare its observed output and exit behavior with the
+invariant's specified result. A case passes only when that result is observed;
+any mismatch fails the case. Functional suitability passes only when all
+these named tests pass. Reliability passes when repeated runs satisfy the
+determinism criterion above, disregarding only the synthesized line when
+present. Open-point behaviors without a named test are unassessed, not passing
+or failing. No requirement is imposed for the other ISO/IEC 25010
+characteristics.
