@@ -45,7 +45,9 @@ Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
             tests in tests/test_spec004_status.py; INV-004-01 and -04..06 are
             also covered by the field test. INV-004-08 observes SQLite rows
             and stubs the graph write function. INV-006-01 has a focused
-            guard test in tests/test_spec006_check.py. Remaining gaps leave
+            guard test in tests/test_spec006_check.py. INV-006-06 has focused
+            initialization and existing-store migration tests there that
+            verify database rows and graph data remain unchanged. Remaining gaps leave
             behaviour without adequate test evidence. A behaviour change
             cannot yet be checked against a fully gated contract.
 Fix       : Close the six DRAFT SPECs through the required gates and map the remaining tests to
@@ -57,8 +59,9 @@ Progress  : SPEC-007's register-only behavior is now pinned by
               tests/test_spec007_index.py.
             SPEC-003 now states measures for its named quality characteristics;
             this addresses only SPEC-003's ENG-STD-007 measure gap. The
-            corresponding gap remains open for SPEC-001, SPEC-002, and
-            SPEC-004..006, and this does not close the six DRAFT SPEC issue.
+            corresponding gap remains open for SPEC-002 and SPEC-004..006.
+            SPEC-001 and SPEC-011 also state quality measures. This progress
+            does not close the six DRAFT SPEC issue.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
