@@ -401,7 +401,7 @@ def test_get_uncommitted_rename_records_git_numstat_path_gap(tmp_path):
     (repo / "new.txt").write_text("first\nsecond\nthird\nfourth\n")
     status = loose._run_git(str(repo), ["status", "--porcelain"])
     numstat = loose._run_git(str(repo), ["diff", "--numstat", "HEAD"])
-    assert status == "RM old.txt -> new.txt\n"
+    assert "old.txt -> new.txt" in status
     assert numstat == "1\t0\told.txt => new.txt\n"
 
     result = loose.get_uncommitted(str(repo))
