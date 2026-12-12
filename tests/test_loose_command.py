@@ -374,7 +374,7 @@ def test_get_uncommitted_rename_uses_destination_path_without_numstat(monkeypatc
     outputs = iter(
         [
             "R  old.txt -> new.txt\n",
-            "4\t1\told.txt\n",
+            "4\t1\told.txt => new.txt\n",
         ]
     )
     monkeypatch.setattr(loose, "_run_git", lambda *args: next(outputs))
