@@ -73,3 +73,17 @@ def test_inv_009_08_query_refuses_nonzero_indexer_exit(monkeypatch):
 
     assert result.exit_code == 4
     assert result.stderr == "[indexer error: index build failed]\n"
+
+
+def test_inv_009_08_query_reports_return_code_when_stderr_empty(monkeypatch):
+    runner = query_env(monkeypatch)
+    monkeypatch.setattr(
+        tools.subprocess,
+        "run",
+        lambda argv, **kwargs: subprocess.CompletedProcess(argv, 7, "", ""),
+    )
+
+    result = runner.invoke(cli.app, ["query", "Alpha"])
+
+    assert result.exit_code == 4
+    assert result.stderr == "[indexer error: 7]\n"
