@@ -215,6 +215,50 @@ def test_loose_collect_git_failure_returns_empty_defaults(
     assert all(kwargs["timeout"] == 5.0 for _, kwargs in commands)
 
 
+def test_loose_collect_failure_preserves_earlier_results(monkeypatch, loose_git_repo):
+    original_run = subprocess.run
+    commands = []
+
+    def fail_stash_list(command, **kwargs):
+        commands.append((command, kwargs))
+        if command[-3:] == ["stash", "list", "--format=%gd|%cr|%s"]:
+            return subprocess.CompletedProcess(command, 1, stdout="", stderr="failed")
+        return original_run(command, **kwargs)
+
+    monkeypatch.setattr(loose.subprocess, "run", fail_stash_list)
+
+    result = loose.collect(str(loose_git_repo), base="topic")
+
+    assert result["current_branch"] == "topic"
+    assert result["base"] == "topic"
+    assert result["uncommitted"] == {"dirty": False, "files": [], "count": 0}
+    assert result["stashes"] == []
+    assert any(
+        command[-3:] == ["stash", "list", "--format=%gd|%cr|%s"]
+        for command, _ in commands
+    )
+
+
+def test_loose_collect_successful_commands_use_five_second_timeout(
+    monkeypatch, loose_git_repo
+):
+    original_run = subprocess.run
+    timeouts = []
+
+    def recording_run(command, **kwargs):
+        timeouts.append(kwargs["timeout"])
+        return original_run(command, **kwargs)
+
+    monkeypatch.setattr(loose.subprocess, "run", recording_run)
+
+    result = loose.collect(str(loose_git_repo), base="topic")
+
+    assert result["current_branch"] == "topic"
+    assert result["base"] == "topic"
+    assert timeouts
+    assert all(timeout == 5.0 for timeout in timeouts)
+
+
 def test_loose_help_exposes_options_and_base_description(loose_env):
     runner, _, _ = loose_env
     result = runner.invoke(cli.app, ["loose", "--help"])
