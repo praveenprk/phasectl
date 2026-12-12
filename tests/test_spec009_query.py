@@ -67,6 +67,23 @@ def test_inv_009_03_query_refuses_missing_stored_index(monkeypatch):
     assert calls == []
 
 
+def test_inv_009_03_query_refuses_empty_stored_index(monkeypatch):
+    runner, calls = query_env(monkeypatch)
+    config = {
+        "defaults": {"project": "sample"},
+        "projects": {"sample": {"index_path": ""}},
+    }
+    monkeypatch.setattr(cli, "_load_config", lambda: config)
+
+    result = runner.invoke(cli.app, ["query", "Alpha"])
+
+    assert result.exit_code == 4
+    assert result.stderr == (
+        "no index for sample. run: phasectl index --project sample --path <path>\n"
+    )
+    assert calls == []
+
+
 def test_inv_009_04_query_refuses_nonzero_indexer_result(monkeypatch):
     runner, _ = query_env(monkeypatch)
 
@@ -81,3 +98,22 @@ def test_inv_009_04_query_refuses_nonzero_indexer_result(monkeypatch):
 
     assert result.exit_code == 4
     assert result.stderr == "[indexer error: unavailable]\n"
+
+
+def test_inv_009_09_query_refuses_success_output_with_indexer_error_prefix(
+    monkeypatch,
+):
+    runner, _ = query_env(monkeypatch)
+    monkeypatch.setattr(
+        tools.subprocess,
+        "run",
+        lambda argv, **kwargs: subprocess.CompletedProcess(
+            argv, 0, "[indexer custom result]\n", ""
+        ),
+    )
+
+    result = runner.invoke(cli.app, ["query", "Alpha"])
+
+    assert result.exit_code == 4
+    assert result.stderr == "[indexer custom result]\n"
+    assert result.stdout == ""

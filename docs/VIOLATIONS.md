@@ -57,9 +57,14 @@ Fix       : Close the six DRAFT SPECs through the required gates and map the rem
             they do not replace the RFC/SPEC gates for future changes.
 Progress  : SPEC-007's register-only behavior is now pinned by
               tests/test_spec007_index.py.
-             SPEC-001 quality measures are stated in that SPEC and reflected
-             in the ICS; SPEC-002..006 quality measures remain outstanding,
-             while SPEC-011 now also states its measures.
+              SPEC-001 quality measures are stated in that SPEC and reflected
+              in the ICS; SPEC-002..006 quality measures remain outstanding,
+              while SPEC-011 now also states its measures. SPEC-009 refusal
+              behavior is covered by tests for missing and empty index paths,
+              unavailable indexer, launch exception, timeout, nonzero exit
+              with stderr and without stderr, and successful output beginning
+              with the refusal prefix (tests/test_spec009_query.py and
+              tests/test_spec009_query_errors.py).
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001

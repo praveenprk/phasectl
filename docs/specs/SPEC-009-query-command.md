@@ -9,12 +9,13 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 ## Invariants
 - INV-009-01: In human mode, the command prints each non-blank match line to stdout and exits 0. Test: `tests.test_spec009_query.test_inv_009_01_query_prints_human_matches`.
 - INV-009-02: With `--json`, the command passes the JSON flag to the indexer and prints its raw result to stdout, exiting 0. Test: `tests.test_spec009_query.test_inv_009_02_query_json_passes_flag_and_prints_raw_result`.
-- INV-009-03: When the project has no stored index, the command refuses with the no-index message and exit 4 without invoking the indexer. Test: `tests.test_spec009_query.test_inv_009_03_query_refuses_missing_stored_index`.
-- INV-009-04: When the indexer returns a nonzero-result error, the command prints the error to stderr and refuses with exit 4. Test: `tests.test_spec009_query.test_inv_009_04_query_refuses_nonzero_indexer_result`.
+- INV-009-03: When the project has no stored or non-empty index path, the command refuses with the no-index message and exit 4 without invoking the indexer. Tests: `tests.test_spec009_query.test_inv_009_03_query_refuses_missing_stored_index`, `tests.test_spec009_query.test_inv_009_03_query_refuses_empty_stored_index`.
+- INV-009-04: When the indexer exits nonzero with stderr, the command prints its last non-empty stderr line and refuses with exit 4. Test: `tests.test_spec009_query.test_inv_009_04_query_refuses_nonzero_indexer_result`.
 - INV-009-05: When the indexer is unavailable, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_05_query_refuses_unavailable_indexer`.
 - INV-009-06: When launching the indexer raises an exception, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_06_query_refuses_subprocess_exception`.
 - INV-009-07: When the indexer times out, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_07_query_refuses_timeout`.
-- INV-009-08: When the indexer exits nonzero, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_08_query_refuses_nonzero_indexer_exit`.
+- INV-009-08: When the indexer exits nonzero with empty stderr, the command reports its return code and refuses with exit 4. Tests: `tests.test_spec009_query_errors.test_inv_009_08_query_refuses_nonzero_indexer_exit`, `tests.test_spec009_query_errors.test_inv_009_08_query_reports_return_code_when_stderr_empty`.
+- INV-009-09: When successful indexer output begins with `[indexer`, the command treats it as an error, prints it to stderr and refuses with exit 4. Test: `tests.test_spec009_query.test_inv_009_09_query_refuses_success_output_with_indexer_error_prefix`.
 
 ## Open points
 - When the indexer exits 0 with empty stdout, the result becomes `[no matches]` and is printed in both modes, so `--json` can emit a line that is not valid JSON.
