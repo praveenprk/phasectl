@@ -20,7 +20,7 @@ INV-008-09 — If the graph file exists but has no matching sessions, human disp
 ## Open points
 - The display path's human rendering and ordering, the missing-file human message and the empty-existing-graph human message have focused tests (INV-008-07, INV-008-08, INV-008-09). JSON formatting beyond the responses already pinned by INV-008-06 remains without focused tests.
 - The `Graph query failed: <exception>` path has focused tests for GraphStore opening (`tests/test_spec008_graph.py::test_graph_store_open_failure_reports_error_and_exits_one`), querying (`tests/test_spec008_graph.py::test_graph_query_failure_reports_error_and_exits_one`) and malformed files (`tests/test_spec008_graph.py::test_graph_malformed_file_reports_error_and_exits_one`).
-- `--rebuild` with no `SESSION` (rebuild every closed session) and the failure path where one rebuild returns false have no focused test.
+- `--rebuild` with no `SESSION` is covered by `tests/test_q004_graph_synced.py::test_graph_rebuild_without_session_rebuilds_all_closed_sessions`; the failure path where one rebuild returns false and a later session is still attempted is covered by `tests/test_q004_graph_synced.py::test_graph_rebuild_failure_attempts_later_session_and_exits_one`.
 - `--quiet` is accepted but unused; the SPEC does not claim it suppresses or changes any output.
 - A rebuild saves nodes and edges through separate writes, so a failure part-way through can leave the graph partial; the SPEC does not claim atomicity. V-ENG-004-01 records graph divergence after a failed write generally.
 - `--rebuild` ignores `--project`, `--json` and `--quiet`; each rebuilt session's project comes from its stored SQLite row.

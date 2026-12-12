@@ -109,6 +109,46 @@ def test_graph_rebuild_session_is_idempotent(tmp_path, monkeypatch):
     assert store.get_session(session["id"])["graph_synced"] == 1
 
 
+def test_graph_rebuild_without_session_rebuilds_all_closed_sessions(
+    tmp_path, monkeypatch
+):
+    store, _ = _environment(tmp_path, monkeypatch)
+    sessions = [
+        _closed_session(store, "session-1"),
+        _closed_session(store, "session-2"),
+    ]
+
+    result = CliRunner().invoke(app, ["graph", "--rebuild"])
+
+    assert result.exit_code == 0, result.output
+    graph = _graph(tmp_path)
+    for session in sessions:
+        assert f"session:{session['id']}" in graph
+        assert store.get_session(session["id"])["graph_synced"] == 1
+
+
+def test_graph_rebuild_failure_attempts_later_session_and_exits_one(
+    tmp_path, monkeypatch
+):
+    store, _ = _environment(tmp_path, monkeypatch)
+    failed = _closed_session(store, "session-1")
+    later = _closed_session(store, "session-2")
+    attempts = []
+
+    def fail_first_session(session_id, *args):
+        attempts.append(session_id)
+        return session_id != failed["id"]
+
+    monkeypatch.setattr("phasectl.cli.persist_session_graph", fail_first_session)
+
+    result = CliRunner().invoke(app, ["graph", "--rebuild"])
+
+    assert result.exit_code == 1
+    assert attempts.index(failed["id"]) < attempts.index(later["id"])
+    assert store.get_session(failed["id"])["graph_synced"] == 0
+    assert store.get_session(later["id"])["graph_synced"] == 1
+
+
 def test_close_marks_graph_synced_and_stores_graph_summary(tmp_path, monkeypatch):
     store, _ = _environment(tmp_path, monkeypatch)
     session = _active_session(store)
