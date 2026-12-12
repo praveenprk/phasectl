@@ -218,6 +218,7 @@ def test_loose_collect_git_failure_returns_empty_defaults(
 def test_loose_collect_failure_preserves_earlier_results(monkeypatch, loose_git_repo):
     original_run = subprocess.run
     commands = []
+    (loose_git_repo / "tracked").write_text("updated content\n")
 
     def fail_stash_list(command, **kwargs):
         commands.append((command, kwargs))
@@ -231,7 +232,11 @@ def test_loose_collect_failure_preserves_earlier_results(monkeypatch, loose_git_
 
     assert result["current_branch"] == "topic"
     assert result["base"] == "topic"
-    assert result["uncommitted"] == {"dirty": False, "files": [], "count": 0}
+    assert result["uncommitted"] == {
+        "dirty": True,
+        "files": [{"path": "tracked", "added": 1, "removed": 1}],
+        "count": 1,
+    }
     assert result["stashes"] == []
     assert any(
         command[-3:] == ["stash", "list", "--format=%gd|%cr|%s"]

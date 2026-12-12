@@ -57,9 +57,9 @@ Fix       : Close the eleven DRAFT SPECs through the required gates and map the 
             they do not replace the RFC/SPEC gates for future changes.
 Progress  : SPEC-007's register-only behavior is now pinned by
                tests/test_spec007_index.py.
-             SPEC-010's Git failure handling now has focused evidence for
-               a failure after earlier collection succeeds and for the
-               five-second timeout on successful collection
+             SPEC-010's Git failure handling now has focused evidence that
+               a failure preserves a nonempty earlier collection result,
+               and for the five-second timeout on successful collection
                (tests/test_loose_command.py); SPEC-010 remains DRAFT and
                its other listed gaps remain open.
              SPEC-001 quality measures are stated in that SPEC and reflected
