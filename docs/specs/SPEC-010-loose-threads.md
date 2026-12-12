@@ -14,10 +14,11 @@ Refuses    : If no repository resolves, stderr receives `no repo: pass --path <d
 - INV-010-05: When the API-key provider returns no key, `--synthesize --quiet` MUST complete successfully and emit no synthesized top line. (`tests/test_loose_command.py::test_loose_missing_api_key_is_successful_and_quiet`)
 - INV-010-06: Synthesis MUST return an empty line when there are no loose threads or when the provider raises an error. (`tests/test_loose_command.py::test_synthesis_without_loose_threads_does_not_call_provider`, `tests/test_loose_command.py::test_synthesis_provider_error_returns_empty_line`)
 - INV-010-07: `loose.collect` MUST use the requested base when available, otherwise fall back to `master`, then `origin/HEAD`; when no base is available, it MUST return `base: null` and collect no unmerged branches. (`tests/test_loose_command.py::test_loose_collect_uses_requested_base_when_available`, `tests/test_loose_command.py::test_loose_collect_requested_base_falls_back_to_master`, `tests/test_loose_command.py::test_loose_collect_master_falls_back_to_origin_head`, `tests/test_loose_command.py::test_loose_collect_without_any_base_has_no_unmerged_branches`)
+- INV-010-08: Git command timeouts and nonzero exits MUST yield empty/default collection values, and each Git command MUST use a five-second timeout. (`tests/test_loose_command.py::test_loose_collect_git_failure_returns_empty_defaults`)
 
 ## Open points
 - The project-resolution path's behavior when an explicit project's `index_path` is absent, and when neither a configured default nor cwd inference yields a usable project path, is untested. Add tests for each resolution branch.
-- Git subprocess timeout handling (five seconds), nonzero exits, missing Git, and the resulting empty/default collection values are untested. Tests need to stub or control subprocess execution.
+- Missing Git behavior is untested.
 - The details of each collected data shape and filter are untested: status/numstat path handling for uncommitted files; branch-ahead counts and last-commit fields; stash parsing; no-upstream and upstream-ahead branch records; and worktree flags/current-worktree detection.
 - Human rendering is untested, including the clean-repository sentence, coldest-first ordering, branch/stash/worktree rows, and how branches without an upstream are represented.
 - `--quiet` behavior is verified for non-clean human output only. The clean-repository sentence and progress output on stdout/stderr are untested.

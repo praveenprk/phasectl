@@ -185,6 +185,36 @@ def test_loose_collect_without_any_base_has_no_unmerged_branches(loose_git_repo)
     assert result["unmerged"] == []
 
 
+@pytest.mark.parametrize("failure", ["timeout", "nonzero"])
+def test_loose_collect_git_failure_returns_empty_defaults(
+    monkeypatch, tmp_path, failure
+):
+    commands = []
+
+    def failed_run(command, **kwargs):
+        commands.append((command, kwargs))
+        if failure == "timeout":
+            raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+        return subprocess.CompletedProcess(command, 1, stdout="", stderr="git failed")
+
+    monkeypatch.setattr(loose.subprocess, "run", failed_run)
+
+    result = loose.collect(str(tmp_path))
+
+    assert result == {
+        "repo": str(tmp_path),
+        "current_branch": None,
+        "base": None,
+        "uncommitted": {"dirty": False, "files": [], "count": 0},
+        "unmerged": [],
+        "stashes": [],
+        "unpushed": [],
+        "worktrees": [],
+    }
+    assert commands
+    assert all(kwargs["timeout"] == 5.0 for _, kwargs in commands)
+
+
 def test_loose_help_exposes_options_and_base_description(loose_env):
     runner, _, _ = loose_env
     result = runner.invoke(cli.app, ["loose", "--help"])
