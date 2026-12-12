@@ -50,8 +50,11 @@ Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
              verify database rows and graph data remain unchanged. SPEC-008
              records INV-008-01..08; tests cover display filtering/order and
              the missing-file JSON response, rebuild-all selection, and
-             rebuild failure warning/continuation through the real persistence
-             path. Other SPEC-008 open points lack adequate test evidence.
+              rebuild failure warning/continuation through the real persistence
+              path: the focused test injects an `OSError` in
+              `GraphStore.save_session_node`, and `persist_session_graph`
+              catches and reports it. Other SPEC-008 open points lack
+              adequate test evidence.
              A behaviour change cannot yet be checked against a fully gated
              contract; this violation remains unfixed.
  Fix       : Close the six DRAFT SPECs through the required gates and map the remaining tests to
