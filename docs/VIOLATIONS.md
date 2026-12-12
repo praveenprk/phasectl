@@ -59,8 +59,11 @@ Progress  : SPEC-007's register-only behavior is now pinned by
               tests/test_spec007_index.py.
              SPEC-001 quality measures are stated in that SPEC and reflected
              in the ICS; SPEC-002 quality measures are now stated against its
-             cited invariants and tests; SPEC-003..006 quality measures remain
-             outstanding, while SPEC-011 now also states its measures.
+             cited invariants and tests, including live git state and
+             authoritative-state preservation (INV-002-10, -14). This progress
+             update also records the omission in f3d7ad9, which changed SPEC-002
+             without updating this register; SPEC-003..006 quality measures
+             remain outstanding, while SPEC-011 now also states its measures.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
