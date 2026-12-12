@@ -4,7 +4,7 @@ RFC: RFC-001 · Status: DRAFT · Quality characteristics constrained (ENG-STD-00
 ## Quality measures (ENG-STD-007)
 
 - Functional suitability: measured by pass/fail of the tests cited under INV-003-01..07 and INV-003-09..11, plus `tests/test_spec003_chat.py::test_inv_003_08_no_active_session` cited under INV-003-08. These tests check the specified chat behaviors and outputs and establish only those invariant examples, not complete coverage of functional suitability.
-- Reliability: measured by pass/fail of the cited tests for INV-003-06 and INV-003-08, which check fresh git-state observation and the no-active-session refusal exit. The INV-003-08 test does not cover provider, compression, or auth failures. These tests establish only those invariant examples, not overall reliability.
+- Reliability: measured by pass/fail of the tests cited under INV-003-06 and INV-003-08: the live git-state tests in `tests/test_context_boundary_v0.py` and `tests/test_integrated_boundary_v0.py`, and `tests/test_spec003_chat.py::test_inv_003_08_no_active_session`. These check fresh git-state observation and the no-active-session refusal exit. The refusal test does not cover provider, compression, or auth failures. These tests establish only those invariant examples, not overall reliability.
 - Performance efficiency: No requirement.
 - Compatibility: No requirement.
 - Interaction capability: No requirement.
