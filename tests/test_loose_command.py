@@ -388,14 +388,14 @@ def test_get_uncommitted_rename_uses_destination_path_with_git_numstat(tmp_path)
     git("add", "old.txt")
     git("commit", "-qm", "initial")
     git("mv", "old.txt", "new => name.txt")
-    (tmp_path / "new => name.txt").write_text("one\ntwo\nthree\nfour\nfive\n")
+    (tmp_path / "new => name.txt").write_text("one\ntwo\nchanged\nfour\nfive\nsix\n")
 
     result = loose.get_uncommitted(str(tmp_path))
 
     assert result == {
         "dirty": True,
         "count": 1,
-        "files": [{"path": "new => name.txt", "added": 0, "removed": 0}],
+        "files": [{"path": "new => name.txt", "added": 2, "removed": 1}],
     }
 
 

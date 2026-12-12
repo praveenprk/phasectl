@@ -75,7 +75,7 @@ def get_uncommitted(repo: str) -> dict:
                 pass
         file_paths.append(path.strip())
 
-    numstat = _run_git(repo, ["diff", "--numstat", "HEAD"])
+    numstat = _run_git(repo, ["diff", "--numstat", "--find-renames", "HEAD"])
     line_counts: dict[str, tuple[int, int]] = {}
     if numstat:
         for row in numstat.splitlines():
@@ -100,6 +100,8 @@ def get_uncommitted(repo: str) -> dict:
                 _, separator, new = old_new.partition(" => ")
                 if separator:
                     path = path[:brace_start] + new + path[brace_end + 1 :]
+            elif " => " in path:
+                _, _, path = path.partition(" => ")
             line_counts[path] = (added, removed)
 
     files = []
