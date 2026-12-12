@@ -11,6 +11,10 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 - INV-009-02: With `--json`, the command passes the JSON flag to the indexer and prints its raw result to stdout, exiting 0. Test: `tests.test_spec009_query.test_inv_009_02_query_json_passes_flag_and_prints_raw_result`.
 - INV-009-03: When the project has no stored index, the command refuses with the no-index message and exit 4 without invoking the indexer. Test: `tests.test_spec009_query.test_inv_009_03_query_refuses_missing_stored_index`.
 - INV-009-04: When the indexer returns a nonzero-result error, the command prints the error to stderr and refuses with exit 4. Test: `tests.test_spec009_query.test_inv_009_04_query_refuses_nonzero_indexer_result`.
+- INV-009-05: When the indexer is unavailable, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_05_query_refuses_unavailable_indexer`.
+- INV-009-06: When launching the indexer raises an exception, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_06_query_refuses_subprocess_exception`.
+- INV-009-07: When the indexer times out, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_07_query_refuses_timeout`.
+- INV-009-08: When the indexer exits nonzero, the command prints the specified refusal to stderr and exits 4. Test: `tests.test_spec009_query_errors.test_inv_009_08_query_refuses_nonzero_indexer_exit`.
 
 ## Open points
 - When the indexer exits 0 with empty stdout, the result becomes `[no matches]` and is printed in both modes, so `--json` can emit a line that is not valid JSON.
