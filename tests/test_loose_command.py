@@ -352,21 +352,33 @@ def test_loose_missing_api_key_is_successful_and_quiet(loose_env, monkeypatch):
     assert "Most stale:" not in result.stdout
 
 
-def test_get_uncommitted_reports_numstat_for_modified_file(monkeypatch):
-    outputs = iter(
-        [
-            " M tracked.txt\n",
-            "3\t2\ttracked.txt\n",
-        ]
+def test_get_uncommitted_reports_numstat_for_modified_file(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(
+        ["git", "init", "-b", "main", str(repo)], check=True, capture_output=True
     )
-    monkeypatch.setattr(loose, "_run_git", lambda *args: next(outputs))
+    subprocess.run(
+        ["git", "-C", str(repo), "config", "user.email", "test@example.com"],
+        check=True,
+    )
+    subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True)
+    (repo / "tracked.txt").write_text("one\ntwo\nthree\n")
+    subprocess.run(["git", "-C", str(repo), "add", "tracked.txt"], check=True)
+    subprocess.run(["git", "-C", str(repo), "commit", "-m", "initial"], check=True)
+    (repo / "tracked.txt").write_text("one\nchanged\nthree\nfour\n")
 
-    result = loose.get_uncommitted("/repo")
+    status = loose._run_git(str(repo), ["status", "--porcelain"])
+    numstat = loose._run_git(str(repo), ["diff", "--numstat", "HEAD"])
+    assert status == " M tracked.txt\n"
+    assert numstat == "2\t1\ttracked.txt\n"
+
+    result = loose.get_uncommitted(str(repo))
 
     assert result == {
         "dirty": True,
         "count": 1,
-        "files": [{"path": "tracked.txt", "added": 3, "removed": 2}],
+        "files": [{"path": "tracked.txt", "added": 2, "removed": 1}],
     }
 
 
@@ -385,12 +397,11 @@ def test_get_uncommitted_rename_uses_destination_path_with_numstat(tmp_path):
     subprocess.run(["git", "-C", str(repo), "add", "old.txt"], check=True)
     subprocess.run(["git", "-C", str(repo), "commit", "-m", "initial"], check=True)
     (repo / "old.txt").rename(repo / "new.txt")
-    (repo / "new.txt").write_text("first\nsecond\nthird\nfourth\n")
     subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
-
+    (repo / "new.txt").write_text("first\nsecond\nthird\nfourth\n")
     status = loose._run_git(str(repo), ["status", "--porcelain"])
     numstat = loose._run_git(str(repo), ["diff", "--numstat", "HEAD"])
-    assert status == "R  old.txt -> new.txt\n"
+    assert status == "RM old.txt -> new.txt\n"
     assert numstat == "1\t0\told.txt => new.txt\n"
 
     result = loose.get_uncommitted(str(repo))
