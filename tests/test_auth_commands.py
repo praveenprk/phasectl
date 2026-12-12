@@ -98,6 +98,48 @@ def test_auth_set_uses_hidden_prompt_and_stores_without_echoing(auth_env, monkey
     assert "dummy-test-key" not in result.stdout + result.stderr
 
 
+def test_secret_service_store_passes_key_on_stdin(monkeypatch):
+    monkeypatch.setattr(auth.sys, "platform", "linux")
+    monkeypatch.setattr(auth, "_has_security_cli", lambda: False)
+    monkeypatch.setattr(auth, "_has_secret_tool", lambda: True)
+    calls = []
+    outputs = []
+
+    def run(argv, **kwargs):
+        calls.append((argv, kwargs))
+        output = auth.subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+        outputs.append(output.stdout + output.stderr)
+        return output
+
+    monkeypatch.setattr(auth.subprocess, "run", run)
+
+    result = auth.save_api_key(" secret-test-key \n")
+
+    assert result == "freedesktop secret-service"
+    assert calls == [
+        (
+            [
+                "secret-tool",
+                "store",
+                "--label",
+                "phasectl API key",
+                "service",
+                "phasectl",
+                "key",
+                "api_key",
+            ],
+            {
+                "input": "secret-test-key",
+                "capture_output": True,
+                "text": True,
+                "check": False,
+            },
+        )
+    ]
+    assert "secret-test-key" not in " ".join(calls[0][0])
+    assert "secret-test-key" not in "".join(outputs)
+
+
 @pytest.mark.parametrize(
     ("prompt_result", "expected_stderr"),
     [

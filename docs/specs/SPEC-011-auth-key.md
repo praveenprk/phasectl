@@ -30,7 +30,7 @@ Refuses    : `set` with empty input (after stripping) prints `phasectl: no key e
 
 ## Open points
 - The macOS Keychain path (`_keychain_set`, `_keychain_get`, `_keychain_delete` shelling out to `security`): subprocess arguments, service `phasectl`, account `api_key`, and the darwin-plus-`security`-on-PATH availability check. Needs a test stubbing `subprocess.run` and asserting the argv, or a manual check on a macOS host.
-- The freedesktop secret-service path (`secret-tool` with attributes `service phasectl key api_key`, label `phasectl API key`): same approach, stubbing `subprocess.run`.
+- The freedesktop secret-service path (`secret-tool` with attributes `service phasectl key api_key`, label `phasectl API key`): `tests/test_auth_commands.py::test_secret_service_store_passes_key_on_stdin` stubs `subprocess.run`, pins the exact store argv, and verifies the key is supplied through stdin.
 - The credentials-file fallback: path (`$XDG_CONFIG_HOME` or `~/.config`, then `phasectl/credentials`), content (stripped key plus trailing newline), and mode 600 after `_write_credentials_file`. Needs a test with a temporary `$XDG_CONFIG_HOME` and both keychain and secret-tool made unavailable.
 - The save fallback order: when a keychain or secret-service backend exists but its store call reports failure, `set` writes the credentials file instead. Needs a test stubbing the backend store to fail.
 - The `elif` structure in `save_api_key` / `get_api_key` / `key_source`: the darwin and linux availability checks are mutually exclusive, so which backend is consulted is decided by platform and PATH, not by probing both.
