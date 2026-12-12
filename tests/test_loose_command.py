@@ -269,7 +269,7 @@ def test_loose_explicit_project_resolution_and_quiet_output(loose_env, monkeypat
 @pytest.mark.parametrize(
     ("refs", "expected_base"),
     [
-        (("requested", None, None), "requested"),
+        (("requested", "master", "origin/main"), "requested"),
         ((None, "master", "origin/main"), "master"),
         ((None, None, "origin/main"), "origin/main"),
         ((None, None, None), None),
@@ -313,7 +313,7 @@ def test_loose_json_resolves_base_in_fallback_order(
     requested_ref, master_ref, origin_head = refs
     if requested_ref:
         subprocess.run(
-            ["git", "-C", str(repo), "branch", requested_ref, "loose-work"],
+            ["git", "-C", str(repo), "branch", requested_ref, "main"],
             check=True,
             capture_output=True,
         )
@@ -332,7 +332,14 @@ def test_loose_json_resolves_base_in_fallback_order(
             )
         elif ref and ref != requested_ref:
             subprocess.run(
-                ["git", "-C", str(repo), "branch", ref, "main"],
+                [
+                    "git",
+                    "-C",
+                    str(repo),
+                    "branch",
+                    ref,
+                    "loose-work" if ref == "master" else "main",
+                ],
                 check=True,
                 capture_output=True,
             )
@@ -359,8 +366,10 @@ def test_loose_json_resolves_base_in_fallback_order(
     assert data["base"] == expected_base
     if expected_base is None:
         assert data["unmerged"] == []
-    elif expected_base == "requested":
+    elif expected_base == "master":
         assert data["unmerged"] == []
+    elif expected_base == "requested":
+        assert "loose-work" in [branch["branch"] for branch in data["unmerged"]]
     else:
         assert [branch["branch"] for branch in data["unmerged"]] == ["loose-work"]
 
