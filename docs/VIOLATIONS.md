@@ -38,6 +38,7 @@ Code does : Eleven shipped commands have DRAFT backfill SPECs: close (SPEC-001),
             (SPEC-011, including auth set, auth status and auth remove). The original design
             lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed).
 Severity  : HIGH
+<<<<<<< HEAD
 Impact    : The eleven backfilled command SPECs remain DRAFT. SPEC-001..003 cite
             RFC-001; SPEC-004..011 say "RFC: none". In SPEC-004,
             INV-004-02 remains verified by focused tests and the field test.
@@ -56,6 +57,9 @@ Fix       : Close the eleven DRAFT SPECs through the required gates and map the 
             has a focused guard test in
             tests/test_spec006_check.py. The backfills describe current behaviour;
             they do not replace the RFC/SPEC gates for future changes.
+             The focused persistence test injects an `OSError` in
+             `GraphStore.save_session_node`, and `persist_session_graph`
+             catches and reports it. Other SPEC-008 open points remain.
 Progress  : SPEC-007's register-only behavior is now pinned by
               tests/test_spec007_index.py.
               SPEC-001 quality measures are stated in that SPEC and reflected
