@@ -1,3 +1,4 @@
+import ast
 import os
 import re
 import subprocess
@@ -67,6 +68,11 @@ def get_uncommitted(repo: str) -> dict:
         path = line[3:] if len(line) > 3 else line
         if " -> " in path:
             path = path.split(" -> ", 1)[1]
+        if path.startswith('"'):
+            try:
+                path = ast.literal_eval(path)
+            except (SyntaxError, ValueError):
+                pass
         file_paths.append(path.strip())
 
     numstat = _run_git(repo, ["diff", "--numstat", "HEAD"])
@@ -77,11 +83,23 @@ def get_uncommitted(repo: str) -> dict:
             if len(parts) < 3:
                 continue
             added_s, removed_s, path = parts[0], parts[1], parts[2].strip()
+            if path.startswith('"'):
+                try:
+                    path = ast.literal_eval(path)
+                except (SyntaxError, ValueError):
+                    pass
             try:
                 added = int(added_s) if added_s != "-" else 0
                 removed = int(removed_s) if removed_s != "-" else 0
             except ValueError:
                 continue
+            brace_start = path.find("{")
+            brace_end = path.find("}", brace_start + 1)
+            if brace_start >= 0 and brace_end >= 0:
+                old_new = path[brace_start + 1 : brace_end]
+                _, separator, new = old_new.partition(" => ")
+                if separator:
+                    path = path[:brace_start] + new + path[brace_end + 1 :]
             line_counts[path] = (added, removed)
 
     files = []

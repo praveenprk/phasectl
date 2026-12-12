@@ -350,3 +350,77 @@ def test_loose_missing_api_key_is_successful_and_quiet(loose_env, monkeypatch):
     assert result.exit_code == 0
     assert "In flight across" not in result.stdout
     assert "Most stale:" not in result.stdout
+
+
+def test_get_uncommitted_reports_numstat_for_modified_file(monkeypatch):
+    outputs = iter(
+        [
+            " M tracked.txt\n",
+            "3\t2\ttracked.txt\n",
+        ]
+    )
+    monkeypatch.setattr(loose, "_run_git", lambda *args: next(outputs))
+
+    result = loose.get_uncommitted("/repo")
+
+    assert result == {
+        "dirty": True,
+        "count": 1,
+        "files": [{"path": "tracked.txt", "added": 3, "removed": 2}],
+    }
+
+
+def test_get_uncommitted_rename_uses_destination_path_with_git_numstat(tmp_path):
+    import subprocess
+
+    def git(*args):
+        subprocess.run(
+            ["git", "-C", str(tmp_path), *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    git("init", "-q")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "Test")
+    (tmp_path / "old.txt").write_text("one\ntwo\nthree\nfour\nfive\n")
+    git("add", "old.txt")
+    git("commit", "-qm", "initial")
+    git("mv", "old.txt", "new => name.txt")
+    (tmp_path / "new => name.txt").write_text("one\ntwo\nthree\nfour\nfive\n")
+
+    result = loose.get_uncommitted(str(tmp_path))
+
+    assert result == {
+        "dirty": True,
+        "count": 1,
+        "files": [{"path": "new => name.txt", "added": 0, "removed": 0}],
+    }
+
+
+def test_get_stashes_returns_only_formatted_rows_and_preserves_subject(monkeypatch):
+    monkeypatch.setattr(
+        loose,
+        "_run_git",
+        lambda *args: (
+            "stash@{0}|2 days ago|WIP: first change\n"
+            "malformed row\n"
+            "stash@{1}|3 weeks ago|WIP: second | with remainder\n"
+        ),
+    )
+
+    result = loose.get_stashes("/repo")
+
+    assert result == [
+        {
+            "ref": "stash@{0}",
+            "age_rel": "2 days ago",
+            "subject": "WIP: first change",
+        },
+        {
+            "ref": "stash@{1}",
+            "age_rel": "3 weeks ago",
+            "subject": "WIP: second | with remainder",
+        },
+    ]
