@@ -57,9 +57,7 @@ Fix       : Close the six DRAFT SPECs through the required gates and map the rem
 Progress  : SPEC-007's register-only behavior is now pinned by
              tests/test_spec007_index.py.
 When      : Before the next feature.
-Status    : RESOLVED — 2026-12-12, SPEC-007 quality measures aligned with
-            contract and stderr warning allowance (1d75e38); distinct anchor
-            recorded in 98dd56d. Focused tests: tests/test_spec007_index.py.
+Status    : OPEN
 Anchor    : DECISION-001
 
 ### V-ENG-002-03
@@ -74,7 +72,9 @@ Impact    : Acceptance checks derived from the SPEC could reject behavior the
 Fix       : Align the measures with the contract, identify the optional graph
             warning in stderr checks, and cite this distinct violation.
 When      : 2026-12-12
-Status    : OPEN
+Status    : RESOLVED — 2026-12-12, SPEC-007 quality measures aligned with
+            contract and stderr warning allowance (1d75e38); distinct anchor
+            recorded in 98dd56d. Focused tests: tests/test_spec007_index.py.
 Anchor    : DECISION-001
 
 ### V-ENG-004-01
