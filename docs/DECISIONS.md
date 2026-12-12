@@ -201,7 +201,7 @@ Decision: Assess the field-test runner's environment and exit-status evidence
           shell environment. The runner's exit statuses are documented
           separately from phasectl CLI exit codes in the manual.
 Reason  : Keep conformance evidence scoped to what the cited documentation
-           and runner establish.
- Risk    : Environment support remains unassessed until its minimums are
-           established for each tool.
+          and runner establish.
+Risk    : Environment support remains unassessed until its minimums are
+          established for each tool.
 Status  : RECORDED
