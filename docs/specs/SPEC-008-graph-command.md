@@ -18,8 +18,8 @@ INV-008-08 — If the graph file does not exist, human display MUST print `(no s
 INV-008-09 — If the graph file exists but has no matching sessions, human display MUST print `(empty graph)` and exit 0. Verified by: tests/test_spec008_graph.py::test_graph_human_output_for_existing_empty_graph_prints_empty_graph
 
 ## Open points
-- The display path's human rendering and ordering, the missing-file human message and the empty-existing-graph human message have focused tests (INV-008-07, INV-008-08, INV-008-09). JSON formatting beyond the responses already pinned by INV-008-06, and the graph query failure path, remain without focused tests.
-- The `Graph query failed: <exception>` path and the treatment of a malformed or unreadable graph file as empty have no test.
+- The display path's human rendering and ordering, the missing-file human message and the empty-existing-graph human message have focused tests (INV-008-07, INV-008-08, INV-008-09). JSON formatting beyond the responses already pinned by INV-008-06 remains without focused tests.
+- The `Graph query failed: <exception>` path has a focused test (`tests/test_spec008_graph.py::test_graph_query_failure_reports_error_and_exits_one`); the treatment of a malformed graph file as empty has a focused test (`tests/test_spec008_graph.py::test_graph_malformed_file_returns_empty_graph`).
 - `--rebuild` with no `SESSION` (rebuild every closed session) and the failure path where one rebuild returns false have no focused test.
 - `--quiet` is accepted but unused; the SPEC does not claim it suppresses or changes any output.
 - A rebuild saves nodes and edges through separate writes, so a failure part-way through can leave the graph partial; the SPEC does not claim atomicity. V-ENG-004-01 records graph divergence after a failed write generally.

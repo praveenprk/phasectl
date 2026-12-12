@@ -108,3 +108,29 @@ def test_graph_human_output_for_existing_empty_graph_prints_empty_graph(
 
     assert result.exit_code == 0, result.output
     assert result.stdout == "(empty graph)\n"
+
+
+def test_graph_query_failure_reports_error_and_exits_one(tmp_path, monkeypatch):
+    graph_path = _environment(tmp_path, monkeypatch)
+    graph_path.write_text("{}")
+
+    def fail_query(self, project):
+        raise RuntimeError("query exploded")
+
+    monkeypatch.setattr(GraphStore, "get_project_graph", fail_query)
+
+    result = CliRunner().invoke(app, ["graph", "--project", "proj"])
+
+    assert result.exit_code == 1
+    assert result.stderr == "Graph query failed: query exploded\n"
+
+
+def test_graph_malformed_file_returns_empty_graph(tmp_path, monkeypatch):
+    graph_path = _environment(tmp_path, monkeypatch)
+    graph_path.write_text("{malformed")
+
+    result = CliRunner().invoke(app, ["graph", "--project", "proj"])
+
+    assert result.exit_code == 0
+    assert result.stdout == "(empty graph)\n"
+    assert result.stderr == ""
