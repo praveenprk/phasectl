@@ -1,6 +1,12 @@
 # SPEC-002 — `start`: session handoff context
 RFC: RFC-001 · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
 
+## Quality measures (ENG-STD-007)
+
+Functional suitability is measured only against INV-002-01..14 and their cited tests, limited to each invariant's specified behavior.
+
+Reliability is measured only against the failure and state-preservation cases in INV-002-08, INV-002-09, and INV-002-11 and their cited tests. This measure does not establish reliability outside those cases.
+
 ## Contract (ENG-STD-003 §6)
 Accepts    : `phasectl start [--project P] [--phase PH] [--quiet] [--no-fuse] [--seed FILE]… [--summarize]`.
 Guarantees : A new session is opened, and the handoff turns below are stored in it, with no model call by default. Stdout carries the human-readable handoff, and its last line is `session opened: <session-id-8> <phase>`. Diagnostics go to stderr; `--quiet` suppresses progress lines but never warnings.
