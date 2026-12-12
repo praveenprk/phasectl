@@ -1,6 +1,18 @@
 # SPEC-011 — `auth`: store, report and remove the LLM API key
 RFC: none (backfill, ENG-STD-002 §4.1; V-ENG-002-01) · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
 
+## Quality measures (ENG-STD-007)
+
+- **Functional suitability** is measured against INV-011-01..06 and their cited tests, which check only the specific required auth behavior stated by each invariant.
+- **Reliability** is measured against the refusal and state-preservation behavior in INV-011-02 and INV-011-05, using their cited tests. This evidence does not establish reliability beyond those cases.
+- **Performance efficiency**: No requirement.
+- **Compatibility**: No requirement.
+- **Interaction capability**: No requirement.
+- **Security**: No requirement.
+- **Maintainability**: No requirement.
+- **Flexibility**: No requirement.
+- **Safety**: No requirement.
+
 ## Contract (ENG-STD-003 §6)
 Accepts    : `phasectl auth` is a Typer sub-application (src/phasectl/cli.py, `auth_app`, registered as `auth`) with three commands, each taking no options and no arguments: `phasectl auth set`, `phasectl auth status`, `phasectl auth remove`. The group is created with `no_args_is_help=True`, so `phasectl auth` with no subcommand prints the group help and exits (observed exit code 2, Click's no-args-is-help behaviour; not covered by a test). `set` reads the API key from a hidden prompt (`getpass.getpass("API key: ")`) and stores it. `status` takes no input and prints one line. `remove` takes no input and deletes stored keys.
 
@@ -14,15 +26,14 @@ Refuses    : `set` with empty input (after stripping) prints `phasectl: no key e
 - INV-011-03 — `auth status` MUST report the source label for a set key without making API calls. Verified by: tests/test_auth_commands.py::test_auth_status_reports_key_source_without_api_calls
 - INV-011-04 — `auth status` MUST report `key: not set` when no key is set, and `key: not needed (backend=ollama)` for the keyless Ollama backend; both paths exit 0. Verified by: tests/test_auth_commands.py::test_auth_status_reports_missing_and_keyless_sources
 - INV-011-05 — `auth remove` MUST delete present Keychain and credentials-file keys, not delete an absent secret-service key, preserve environment variables, and exit 0. Verified by: tests/test_auth_commands.py::test_auth_remove_deletes_present_backends_but_preserves_environment
+- INV-011-06 — `get_api_key` and `key_source` MUST prefer a non-empty `$PHASECTL_API_KEY` over `$ANTHROPIC_API_KEY` and either environment variable over a stored key. Verified by: tests/test_auth_commands.py::test_environment_key_precedence_over_environment_and_stored_keys (stubbed Keychain behavior) and tests/test_auth_commands.py::test_environment_key_precedence_over_other_stored_backends (freedesktop secret-service and credentials file).
 
 ## Open points
-- The environment-variable override in `get_api_key` / `key_source`: `$PHASECTL_API_KEY` before `$ANTHROPIC_API_KEY`, and an environment variable beating a stored key. Needs a test that sets the variables, stubs or empties the backends, and asserts the returned key and source label.
 - The macOS Keychain path (`_keychain_set`, `_keychain_get`, `_keychain_delete` shelling out to `security`): subprocess arguments, service `phasectl`, account `api_key`, and the darwin-plus-`security`-on-PATH availability check. Needs a test stubbing `subprocess.run` and asserting the argv, or a manual check on a macOS host.
 - The freedesktop secret-service path (`secret-tool` with attributes `service phasectl key api_key`, label `phasectl API key`): same approach, stubbing `subprocess.run`.
 - The credentials-file fallback: path (`$XDG_CONFIG_HOME` or `~/.config`, then `phasectl/credentials`), content (stripped key plus trailing newline), and mode 600 after `_write_credentials_file`. Needs a test with a temporary `$XDG_CONFIG_HOME` and both keychain and secret-tool made unavailable.
 - The save fallback order: when a keychain or secret-service backend exists but its store call reports failure, `set` writes the credentials file instead. Needs a test stubbing the backend store to fail.
 - The `elif` structure in `save_api_key` / `get_api_key` / `key_source`: the darwin and linux availability checks are mutually exclusive, so which backend is consulted is decided by platform and PATH, not by probing both.
-- `remove`'s full per-backend conditions: each backend is deleted only when a read there finds a key and the delete call succeeds; the test covers a present Keychain key, an absent secret-service key and a present credentials-file key, but not all combinations or delete failures. Needs tests stubbing the three backends.
-- The `key: nothing to remove` output has no test; add a test invoking `auth remove` with all backends absent.
+- `remove`'s full per-backend conditions: each backend is deleted only when a read there finds a key and the delete call succeeds; tests `tests/test_auth_commands.py::test_auth_remove_deletes_present_backends_but_preserves_environment` and `tests/test_auth_commands.py::test_auth_remove_with_no_stored_key` cover a present Keychain key, an absent secret-service key, a present credentials-file key, and all backends absent, but not all combinations or delete failures. Needs tests stubbing the three backends.
 - The bare-group behaviour (`no_args_is_help=True`, help printed, exit code 2) was observed by running `phasectl auth` once, not by a test. Needs a test invoking the group with no subcommand.
 - Whether the observed exit code 2 for the bare group is intentional, or should be 0, is undecided; any change here would need the RFC/SPEC gate, not another backfill.
