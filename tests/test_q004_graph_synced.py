@@ -113,6 +113,7 @@ def test_graph_rebuild_without_session_rebuilds_all_closed_sessions(
     tmp_path, monkeypatch
 ):
     store, _ = _environment(tmp_path, monkeypatch)
+    monkeypatch.setattr("phasectl.cli._retry_unsynced_graphs", lambda: None)
     sessions = [
         _closed_session(store, "session-1"),
         _closed_session(store, "session-2"),
@@ -131,6 +132,7 @@ def test_graph_rebuild_failure_attempts_later_session_and_exits_one(
     tmp_path, monkeypatch
 ):
     store, _ = _environment(tmp_path, monkeypatch)
+    monkeypatch.setattr("phasectl.cli._retry_unsynced_graphs", lambda: None)
     failed = _closed_session(store, "session-1")
     later = _closed_session(store, "session-2")
     attempts = []
