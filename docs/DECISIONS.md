@@ -190,3 +190,18 @@ Reason  : Users need to distinguish runner failures from phasectl command
 Risk    : Documentation can drift from the runner; keep its statuses aligned
           with scripts/field-test.sh.
 Status  : ACCEPTED
+
+---
+
+## ENG-DEC-011 — Record field-test environment evidence
+
+Refs    : docs/conformance/phasectl-ICS.md; eng-principles ENG-DEC-011
+Decision: Assess the field-test runner's environment and exit-status evidence
+          in the ICS. The Bash shebang selects an interpreter, not a minimum
+          shell environment. Documented CLI exit codes do not establish the
+          field-test runner's exit-status documentation.
+Reason  : Keep conformance evidence scoped to what the cited documentation
+           and runner establish.
+ Risk    : Environment support remains unassessed until its minimums are
+           established for each tool.
+Status  : RECORDED
