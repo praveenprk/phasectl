@@ -1,6 +1,18 @@
 # SPEC-011 — `auth`: store, report and remove the LLM API key
 RFC: none (backfill, ENG-STD-002 §4.1; V-ENG-002-01) · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
 
+## Quality measures (ENG-STD-007)
+
+- **Functional suitability** is measured against INV-011-01..06 and their cited tests, which check only the specific required auth behavior stated by each invariant.
+- **Reliability** is measured against the refusal and state-preservation behavior in INV-011-02 and INV-011-05, using their cited tests. This evidence does not establish reliability beyond those cases.
+- **Performance efficiency**: No requirement.
+- **Compatibility**: No requirement.
+- **Interaction capability**: No requirement.
+- **Security**: No requirement.
+- **Maintainability**: No requirement.
+- **Flexibility**: No requirement.
+- **Safety**: No requirement.
+
 ## Contract (ENG-STD-003 §6)
 Accepts    : `phasectl auth` is a Typer sub-application (src/phasectl/cli.py, `auth_app`, registered as `auth`) with three commands, each taking no options and no arguments: `phasectl auth set`, `phasectl auth status`, `phasectl auth remove`. The group is created with `no_args_is_help=True`, so `phasectl auth` with no subcommand prints the group help and exits (observed exit code 2, Click's no-args-is-help behaviour; not covered by a test). `set` reads the API key from a hidden prompt (`getpass.getpass("API key: ")`) and stores it. `status` takes no input and prints one line. `remove` takes no input and deletes stored keys.
 
