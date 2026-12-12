@@ -55,6 +55,9 @@ Fix       : Close the six DRAFT SPECs through the required gates and map the rem
             they do not replace the RFC/SPEC gates for future changes.
 Progress  : SPEC-007's register-only behavior is now pinned by
               tests/test_spec007_index.py.
+             SPEC-008's graph display and query-failure behavior is now pinned
+             by tests/test_spec008_graph.py (INV-008-06..09 and focused failure
+             tests); malformed graph files are reported as query errors.
              SPEC-001 quality measures are stated in that SPEC and reflected
              in the ICS; SPEC-002..006 quality measures remain outstanding.
 When      : Before the next feature.
