@@ -243,11 +243,12 @@ def test_loose_collect_successful_commands_use_five_second_timeout(
     monkeypatch, loose_git_repo
 ):
     original_run = subprocess.run
-    timeouts = []
+    calls = []
 
     def recording_run(command, **kwargs):
-        timeouts.append(kwargs["timeout"])
-        return original_run(command, **kwargs)
+        result = original_run(command, **kwargs)
+        calls.append((kwargs["timeout"], result.returncode))
+        return result
 
     monkeypatch.setattr(loose.subprocess, "run", recording_run)
 
@@ -255,8 +256,8 @@ def test_loose_collect_successful_commands_use_five_second_timeout(
 
     assert result["current_branch"] == "topic"
     assert result["base"] == "topic"
-    assert timeouts
-    assert all(timeout == 5.0 for timeout in timeouts)
+    assert calls
+    assert all(timeout == 5.0 and returncode == 0 for timeout, returncode in calls)
 
 
 def test_loose_help_exposes_options_and_base_description(loose_env):
