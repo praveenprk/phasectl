@@ -83,7 +83,7 @@ def test_inv_009_04_query_refuses_nonzero_indexer_result(monkeypatch):
     assert result.stderr == "[indexer error: unavailable]\n"
 
 
-def test_inv_009_05_empty_result_prints_no_matches_in_both_modes(monkeypatch):
+def test_inv_009_09_empty_result_prints_no_matches_in_both_modes(monkeypatch):
     runner, calls = query_env(monkeypatch)
 
     def empty_result(argv, **kwargs):
