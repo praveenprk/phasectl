@@ -22,3 +22,13 @@ INV-008-06 — The display JSON MUST include only sessions matching the selected
 - A rebuild saves nodes and edges through separate writes, so a failure part-way through can leave the graph partial; the SPEC does not claim atomicity. V-ENG-004-01 records graph divergence after a failed write generally.
 - `--rebuild` ignores `--project`, `--json` and `--quiet`; each rebuilt session's project comes from its stored SQLite row.
 - The automatic retry of unsynced graphs performed by other commands (`_retry_unsynced_graphs`) is outside this command's contract.
+
+## Quality measures (ENG-STD-007)
+
+**Functional suitability:** For every named graph display, filtering, ordering, rebuild and refusal case specified by this contract and its invariants, the observable output, exit code and graph/SQLite effects MUST match the stated result. This includes the documented JSON and human-readable display responses, project selection and filtering, descending session ordering, rebuild scope and links, refusal messages and exit codes, and the specified graph-sync effects. Where the contract says an effect is absent, the corresponding store MUST remain unchanged.
+
+**Reliability:** Rebuilding from the same SQLite source twice MUST produce the same graph state, including node set and attributes, edges and edge attributes. A rebuild's resulting graph state MUST be repeatable; this does not claim atomicity for a failed rebuild.
+
+**Pass/fail:** Pass only when every named case matches its specified observable result; any mismatch in output, exit code, or graph/SQLite effects is a failure. No latency or availability target is imposed.
+
+No requirement is imposed for the other ISO/IEC 25010 characteristics.
