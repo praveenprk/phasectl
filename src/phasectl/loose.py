@@ -77,6 +77,8 @@ def get_uncommitted(repo: str) -> dict:
             if len(parts) < 3:
                 continue
             added_s, removed_s, path = parts[0], parts[1], parts[2].strip()
+            if " => " in path:
+                path = path.rsplit(" => ", 1)[1]
             try:
                 added = int(added_s) if added_s != "-" else 0
                 removed = int(removed_s) if removed_s != "-" else 0

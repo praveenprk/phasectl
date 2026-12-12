@@ -409,5 +409,5 @@ def test_get_uncommitted_rename_records_git_numstat_path_gap(tmp_path):
     assert result == {
         "dirty": True,
         "count": 1,
-        "files": [{"path": "new.txt", "added": 0, "removed": 0}],
+        "files": [{"path": "new.txt", "added": 1, "removed": 0}],
     }
