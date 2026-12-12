@@ -125,12 +125,29 @@ def test_graph_query_failure_reports_error_and_exits_one(tmp_path, monkeypatch):
     assert result.stderr == "Graph query failed: query exploded\n"
 
 
-def test_graph_malformed_file_returns_empty_graph(tmp_path, monkeypatch):
+def test_graph_malformed_file_reports_error_and_exits_one(tmp_path, monkeypatch):
     graph_path = _environment(tmp_path, monkeypatch)
     graph_path.write_text("{malformed")
 
     result = CliRunner().invoke(app, ["graph", "--project", "proj"])
 
-    assert result.exit_code == 0
-    assert result.stdout == "(empty graph)\n"
-    assert result.stderr == ""
+    assert result.exit_code == 1
+    assert result.stdout == ""
+    assert result.stderr.startswith("Graph query failed: ")
+    assert "Expecting property name" in result.stderr
+
+
+def test_graph_store_open_failure_reports_error_and_exits_one(tmp_path, monkeypatch):
+    graph_path = _environment(tmp_path, monkeypatch)
+    graph_path.write_text("{}")
+
+    def fail_open(self, path=None):
+        raise OSError("store unavailable")
+
+    monkeypatch.setattr(GraphStore, "__init__", fail_open)
+
+    result = CliRunner().invoke(app, ["graph", "--project", "proj"])
+
+    assert result.exit_code == 1
+    assert result.stdout == ""
+    assert result.stderr == "Graph query failed: store unavailable\n"
