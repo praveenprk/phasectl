@@ -28,6 +28,56 @@ def _invoke(command):
     return CliRunner().invoke(app, ["auth", *command])
 
 
+def test_environment_key_precedence_over_environment_and_stored_keys(
+    monkeypatch,
+):
+    monkeypatch.setenv("PHASECTL_API_KEY", "phasectl-environment-key")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "anthropic-environment-key")
+    monkeypatch.setattr(auth, "_has_security_cli", lambda: False)
+    monkeypatch.setattr(auth, "_has_secret_tool", lambda: False)
+    monkeypatch.setattr(auth, "_read_credentials_file", lambda: None)
+
+    assert auth.get_api_key() == "phasectl-environment-key"
+    assert auth.key_source() == "environment ($PHASECTL_API_KEY)"
+
+    monkeypatch.delenv("PHASECTL_API_KEY")
+    assert auth.get_api_key() == "anthropic-environment-key"
+    assert auth.key_source() == "environment ($ANTHROPIC_API_KEY)"
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    assert auth.get_api_key() is None
+    assert auth.key_source() == "not set"
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "anthropic-environment-key")
+    monkeypatch.setenv("PHASECTL_API_KEY", "phasectl-environment-key")
+    monkeypatch.setattr(auth, "_has_security_cli", lambda: True)
+    monkeypatch.setattr(auth, "_keychain_get", lambda: "stored-key")
+    assert auth.get_api_key() == "phasectl-environment-key"
+    assert auth.key_source() == "environment ($PHASECTL_API_KEY)"
+
+
+@pytest.mark.parametrize(
+    ("platform", "secret_tool_available"),
+    [
+        ("linux", True),
+        ("darwin", False),
+    ],
+)
+def test_environment_key_precedence_over_other_stored_backends(
+    monkeypatch, platform, secret_tool_available
+):
+    monkeypatch.setenv("PHASECTL_API_KEY", "environment-test-key")
+    monkeypatch.setattr(auth.sys, "platform", platform)
+    monkeypatch.setattr(auth, "_has_security_cli", lambda: False)
+    monkeypatch.setattr(auth, "_has_secret_tool", lambda: secret_tool_available)
+    monkeypatch.setattr(auth, "_keychain_get", lambda: None)
+    monkeypatch.setattr(auth, "_secret_service_get", lambda: "stored-test-key")
+    monkeypatch.setattr(auth, "_read_credentials_file", lambda: "stored-test-key")
+
+    assert auth.get_api_key() == "environment-test-key"
+    assert auth.key_source() == "environment ($PHASECTL_API_KEY)"
+
+
 def test_auth_set_uses_hidden_prompt_and_stores_without_echoing(auth_env, monkeypatch):
     prompted = []
     stored = []
@@ -162,3 +212,33 @@ def test_auth_remove_deletes_present_backends_but_preserves_environment(
     assert auth_env.parent.exists()
     assert os.environ["PHASECTL_API_KEY"] == "environment-test-value"
     assert os.environ["ANTHROPIC_API_KEY"] == "another-environment-test-value"
+
+
+def test_auth_remove_with_no_stored_key(auth_env, monkeypatch):
+    monkeypatch.setattr(auth, "_has_security_cli", lambda: True)
+    monkeypatch.setattr(auth, "_keychain_get", lambda: None)
+    monkeypatch.setattr(auth, "_has_secret_tool", lambda: True)
+    monkeypatch.setattr(auth, "_secret_service_get", lambda: None)
+    monkeypatch.setattr(auth, "_read_credentials_file", lambda: None)
+    monkeypatch.setattr(
+        auth,
+        "_keychain_delete",
+        lambda: pytest.fail("must not delete an absent Keychain key"),
+    )
+    monkeypatch.setattr(
+        auth,
+        "_secret_service_delete",
+        lambda: pytest.fail("must not delete an absent secret-service key"),
+    )
+    monkeypatch.setattr(
+        auth,
+        "_delete_credentials_file",
+        lambda: pytest.fail("must not delete an absent credentials-file key"),
+    )
+
+    result = _invoke(["remove"])
+
+    assert result.exit_code == 0
+    assert result.stdout == "key: nothing to remove\n"
+    assert result.stderr == ""
+    assert "dummy-test-key" not in result.stdout + result.stderr
