@@ -14,6 +14,7 @@ def _environment(tmp_path, monkeypatch):
         "graph": {"path": str(graph_path)},
     }
     monkeypatch.setattr("phasectl.cli._load_config", lambda: config)
+    monkeypatch.setattr("phasectl.cli._retry_unsynced_graphs", lambda: None)
     return graph_path
 
 
@@ -56,3 +57,54 @@ def test_graph_json_for_missing_file_returns_empty_sessions(tmp_path, monkeypatc
 
     assert result.exit_code == 0, result.output
     assert json.loads(result.output) == {"sessions": []}
+
+
+def test_graph_human_output_renders_sessions_in_descending_order(tmp_path, monkeypatch):
+    graph_path = _environment(tmp_path, monkeypatch)
+    graph = GraphStore(str(graph_path))
+    graph.save_session_node("older", "proj", "2026-01-01T00:00:00")
+    graph.save_session_node("newer", "proj", "2026-02-01T00:00:00")
+    graph.save_rfc("RFC-12", "proj", "OPEN", "Add graph tests")
+    graph.save_decision("DECISION-7", "proj", "Pin the display contract")
+    graph.link_session_rfc("newer", "RFC-12")
+    graph.link_session_decision("newer", "DECISION-7")
+    graph.close()
+
+    result = CliRunner().invoke(app, ["graph", "--project", "proj"])
+
+    assert result.exit_code == 0, result.output
+    assert result.stdout == (
+        "Session newer (2026-02-01)\n"
+        "  RFC: RFC-12 [OPEN] Add graph tests\n"
+        "  DECISION: DECISION-7 Pin the display contract\n"
+        "Session older (2026-01-01)\n"
+    )
+
+
+def test_graph_human_output_for_missing_file_reports_no_closed_sessions(
+    tmp_path, monkeypatch
+):
+    graph_path = _environment(tmp_path, monkeypatch)
+    assert not graph_path.exists()
+
+    result = CliRunner().invoke(app, ["graph"])
+
+    assert result.exit_code == 0, result.output
+    assert result.stdout == (
+        "(no sessions closed yet — graph will populate on first `phasectl close`)\n"
+    )
+
+
+def test_graph_human_output_for_existing_empty_graph_prints_empty_graph(
+    tmp_path, monkeypatch
+):
+    graph_path = _environment(tmp_path, monkeypatch)
+    graph = GraphStore(str(graph_path))
+    graph.save_session_node("elsewhere", "other", "2026-01-01T00:00:00")
+    graph.close()
+    assert graph_path.exists()
+
+    result = CliRunner().invoke(app, ["graph", "--project", "proj"])
+
+    assert result.exit_code == 0, result.output
+    assert result.stdout == "(empty graph)\n"
