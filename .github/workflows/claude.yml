@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: claude-review-${{ github.event.pull_request.number }}
+  group: claude-review-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
