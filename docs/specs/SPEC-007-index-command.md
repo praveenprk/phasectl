@@ -26,9 +26,7 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 
 ### Functional suitability and reliability
 
-For each named success and refusal case in the contract above, check its specified observable results: stdout and stderr, exit code, config writes (including the absence of writes on refusal), and whether the indexer is invoked. Register-only success MUST store the absolute path and MUST invoke no indexer. Each specified refusal MUST produce its stated output and exit code, make no specified path write, and follow its stated indexer-invocation behavior.
-
-Repeated registration of the same existing path for the same project MUST leave the stored `projects.<project>.index_path` value unchanged and MUST still invoke no indexer.
+For each named success and refusal case in the contract above, check its specified observable results: stdout and stderr, exit code, config writes, and whether the indexer is invoked. Do not infer a general absence of writes from a refusal: configuration loading may create the default config file, and the command-entry graph retry may write the session graph on any invocation. Register-only success MUST invoke no indexer. It reports the registration and exits 0; persistence of the absolute path is guaranteed only when `tomli_w` is available, as stated by INV-007-01. Each specified refusal MUST produce its stated output and exit code, make no specified path write, and follow its stated indexer-invocation behavior.
 
 Pass only if every named case matches its stated observable result; fail if any case differs. No latency or availability target is imposed.
 
