@@ -13,7 +13,7 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 ## Open points
 - The `index`/`init` fallback, fallback from unsuccessful or invalid `status --json` output, and refusals remain described from source only.
 - `set_index_path` rewrites the whole `config.toml` through `tomli_w`, so comments and blank lines in the user's config file are lost, and the file is rewritten even when the stored path is unchanged.
-- `set_index_path` returns without writing when the `tomli_w` dependency is unavailable, so `--register-only` then prints `registered: <project> → <abs_path>` and exits 0 although nothing was stored.
+- `set_index_path` returns without writing when the `tomli_w` dependency is unavailable, so `--register-only` then prints `registered: <project> → <abs_path>` and exits 0 although nothing was stored. `tomli-w` is a hard dependency in `pyproject.toml`.
 - The refusal `no indexer binary configured. Set [tools].indexer_command in config.toml or pass --register-only to store the path without indexing.` is reachable only when `[tools].indexer_command` is a quoted empty string (`''` or `""`); an empty or whitespace-only value falls back to `codegraph`.
 - The `not initialized` fallback to `<binary> init <abs_path>` is decided by a case-insensitive substring match on the index call's stderr, so an indexer that reports "not initialized" for any other reason is re-run as `init`.
 - The summary falls back to the index command's last non-empty stdout line, so a multi-line or non-summary stdout is reported verbatim on one line; the summary format is indexer-specific and not pinned by phasectl.
