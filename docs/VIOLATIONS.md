@@ -57,10 +57,12 @@ Fix       : Close the six DRAFT SPECs through the required gates and map the rem
             they do not replace the RFC/SPEC gates for future changes.
 Progress  : SPEC-007's register-only behavior is now pinned by
              tests/test_spec007_index.py. SPEC-010's uncommitted status/numstat
-             path handling is exercised against Git-produced modified-file and
-             rename output in tests/test_loose_command.py. The test records
-             the current gap: rename numstat is keyed by the source/destination
-             pair, so destination-path lookup reports 0/0.
+             path-handling gap is pinned in tests/test_loose_command.py. The
+             rename test obtains status and numstat from Git; its assertion
+             records the current gap: rename numstat is keyed by the
+             source/destination pair, so destination-path lookup reports 0/0.
+             This remains part of SPEC-010's documented open point; the test
+             does not establish correct rename handling.
              SPEC-001 quality measures are stated in that SPEC and reflected
              in the ICS; SPEC-002..006 quality measures remain outstanding,
              while SPEC-011 now also states its measures.

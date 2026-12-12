@@ -382,7 +382,7 @@ def test_get_uncommitted_reports_numstat_for_modified_file(tmp_path):
     }
 
 
-def test_get_uncommitted_rename_uses_destination_path_with_numstat(tmp_path):
+def test_get_uncommitted_rename_records_git_numstat_path_gap(tmp_path):
     repo = tmp_path / "repo"
     repo.mkdir()
     subprocess.run(
