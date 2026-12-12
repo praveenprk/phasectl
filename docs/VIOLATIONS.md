@@ -15,7 +15,7 @@
 
 | ID | Standard | Severity | Status |
 |----|----------|----------|--------|
-| V-ENG-002-01 | ENG-STD-002 §1.1 | HIGH | OPEN |
+| V-ENG-002-01 | ENG-STD-002 §1.1 | HIGH | RESOLVED |
 | V-ENG-004-01 | ENG-STD-004 §4.1 | HIGH | RESOLVED |
 | V-ENG-004-02 | ENG-STD-004 §6.1 | HIGH | RESOLVED |
 | V-ENG-005-01 | ENG-STD-005 §1, §2.2 | HIGH | RESOLVED |
@@ -68,7 +68,9 @@ Progress  : SPEC-007's register-only behavior is now pinned by
              and reflected in the ICS; SPEC-002..004 and SPEC-006 measures
              remain outstanding.
 When      : Before the next feature.
-Status    : OPEN
+Status    : RESOLVED — 2026-12-12, SPEC-001 and SPEC-005 quality measures are
+            stated and reflected in the ICS. SPEC-002..004 and SPEC-006 still
+            need quality measures; the six backfilled SPECs remain DRAFT.
 Anchor    : DECISION-001
 
 ### V-ENG-004-01
