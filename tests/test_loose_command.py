@@ -338,7 +338,7 @@ def test_loose_json_resolves_base_in_fallback_order(
                     str(repo),
                     "branch",
                     ref,
-                    "loose-work" if ref == "master" else "main",
+                    "main",
                 ],
                 check=True,
                 capture_output=True,
@@ -366,10 +366,6 @@ def test_loose_json_resolves_base_in_fallback_order(
     assert data["base"] == expected_base
     if expected_base is None:
         assert data["unmerged"] == []
-    elif expected_base == "master":
-        assert data["unmerged"] == []
-    elif expected_base == "requested":
-        assert "loose-work" in [branch["branch"] for branch in data["unmerged"]]
     else:
         assert [branch["branch"] for branch in data["unmerged"]] == ["loose-work"]
 
