@@ -25,3 +25,47 @@ Refuses    : If no repository resolves, stderr receives `no repo: pass --path <d
 - Missing-key synthesis is covered as successful and quiet, but output without `--quiet`, other missing-key sources, and the intended user-facing treatment of the help text's "Requires the API key" statement remain open.
 - Synthesis payload contents remain untested: exclusion of uncommitted files and worktrees, the eight-branch limit, inclusion of stashes and branches with positive ahead counts, and first-line-only result.
 - The handler's Git calls are read-only and use a five-second timeout, but no test verifies command arguments or that the repository is unchanged. The separate app callback can create a default config and can write/rebuild an unsynced session graph in SQLite/graph storage; tests would be needed to characterize those effects independently of the handler.
+
+## Quality measures (ENG-STD-007)
+
+### Functional suitability
+
+For each contract behavior covered by a named test in INV-010-01 through
+INV-010-07, the observable output and exit behavior MUST match that invariant.
+This measure applies only to those named test cases; behaviors listed in Open
+points are not pass/fail criteria until tests are added and mapped to an
+invariant. In particular, Git command errors and timeouts are not covered by
+this criterion merely because their fallback behavior is described in the
+contract.
+
+### Reliability
+
+For the same command arguments, configuration, unchanged repository state,
+and identical outcomes from each Git command, the deterministic collection
+and rendering MUST be identical across repeated invocations. Git command
+errors and timeouts may produce empty or missing collection results; when
+their occurrence or outcome differs between invocations, the resulting
+collection and rendering are not required to be identical. With
+`--synthesize`, this requirement applies to the collected data, exit
+behavior, and all output other than the model-generated `Most stale: …`
+line; that line is explicitly nondeterministic and is not subject to this
+measure. No latency or availability target is imposed.
+
+### Pass/fail
+
+For functional suitability, run each named test cited by INV-010-01 through
+INV-010-07 and compare its observed output and exit behavior with the
+invariant's specified result. A case passes only when that result is observed;
+any mismatch fails the case. Functional suitability passes only when all
+these named tests pass.
+
+For reliability, run `uv run --extra dev pytest -q tests/test_loose_command.py`
+ten consecutive times under the same configuration and repository state.
+Reliability passes only if every run passes and each test's deterministic
+collection, exit behavior, and rendering are identical across runs, ignoring
+only the synthesized line when present. The identical-Git-command-outcomes
+condition in the Reliability measure applies; runs with differing Git command
+errors or timeouts do not establish or fail this result and must be repeated
+under matching outcomes. Open-point behaviors without a named test are
+unassessed, not passing or failing. No requirement is imposed for the other
+ISO/IEC 25010 characteristics.
