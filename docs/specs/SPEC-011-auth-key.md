@@ -3,7 +3,7 @@ RFC: none (backfill, ENG-STD-002 §4.1; V-ENG-002-01) · Status: DRAFT · Qualit
 
 ## Quality measures (ENG-STD-007)
 
-- **Functional suitability** is measured against INV-011-01..06 and their cited tests, which check only the specific required auth behavior stated by each invariant.
+- **Functional suitability** is measured against INV-011-01..07 and their cited tests, which check only the specific required auth behavior stated by each invariant.
 - **Reliability** is measured against the refusal and state-preservation behavior in INV-011-02 and INV-011-05, using their cited tests. This evidence does not establish reliability beyond those cases.
 - **Performance efficiency**: No requirement.
 - **Compatibility**: No requirement.
@@ -27,10 +27,10 @@ Refuses    : `set` with empty input (after stripping) prints `phasectl: no key e
 - INV-011-04 — `auth status` MUST report `key: not set` when no key is set, and `key: not needed (backend=ollama)` for the keyless Ollama backend; both paths exit 0. Verified by: tests/test_auth_commands.py::test_auth_status_reports_missing_and_keyless_sources
 - INV-011-05 — `auth remove` MUST delete present Keychain and credentials-file keys, not delete an absent secret-service key, preserve environment variables, and exit 0. Verified by: tests/test_auth_commands.py::test_auth_remove_deletes_present_backends_but_preserves_environment
 - INV-011-06 — `get_api_key` and `key_source` MUST prefer a non-empty `$PHASECTL_API_KEY` over `$ANTHROPIC_API_KEY` and either environment variable over a stored key. Verified by: tests/test_auth_commands.py::test_environment_key_precedence_over_environment_and_stored_keys (stubbed Keychain behavior) and tests/test_auth_commands.py::test_environment_key_precedence_over_other_stored_backends (freedesktop secret-service and credentials file).
+- INV-011-07 — When `secret-tool` is available on Linux, `auth set` MUST invoke the store command with the exact service, key, and label arguments, pass the stripped key through stdin, and not include the key in argv or captured output. Verified by: tests/test_auth_commands.py::test_secret_service_store_passes_key_on_stdin.
 
 ## Open points
 - The macOS Keychain path (`_keychain_set`, `_keychain_get`, `_keychain_delete` shelling out to `security`): subprocess arguments, service `phasectl`, account `api_key`, and the darwin-plus-`security`-on-PATH availability check. Needs a test stubbing `subprocess.run` and asserting the argv, or a manual check on a macOS host.
-- The freedesktop secret-service path (`secret-tool` with attributes `service phasectl key api_key`, label `phasectl API key`): `tests/test_auth_commands.py::test_secret_service_store_passes_key_on_stdin` stubs `subprocess.run`, pins the exact store argv, and verifies the key is supplied through stdin.
 - The credentials-file fallback: path (`$XDG_CONFIG_HOME` or `~/.config`, then `phasectl/credentials`), content (stripped key plus trailing newline), and mode 600 after `_write_credentials_file`. Needs a test with a temporary `$XDG_CONFIG_HOME` and both keychain and secret-tool made unavailable.
 - The save fallback order: when a keychain or secret-service backend exists but its store call reports failure, `set` writes the credentials file instead. Needs a test stubbing the backend store to fail.
 - The `elif` structure in `save_api_key` / `get_api_key` / `key_source`: the darwin and linux availability checks are mutually exclusive, so which backend is consulted is decided by platform and PATH, not by probing both.
