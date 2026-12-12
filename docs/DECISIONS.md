@@ -198,8 +198,8 @@ Status  : ACCEPTED
 Refs    : docs/conformance/phasectl-ICS.md; eng-principles ENG-DEC-011
 Decision: Assess the field-test runner's environment and exit-status evidence
           in the ICS. The Bash shebang selects an interpreter, not a minimum
-          shell environment. Documented CLI exit codes do not establish the
-          field-test runner's exit-status documentation.
+          shell environment. The runner's exit statuses are documented
+          separately from phasectl CLI exit codes in the manual.
 Reason  : Keep conformance evidence scoped to what the cited documentation
            and runner establish.
  Risk    : Environment support remains unassessed until its minimums are
