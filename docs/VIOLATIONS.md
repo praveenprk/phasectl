@@ -60,6 +60,8 @@ Progress  : SPEC-007's register-only behavior is now pinned by
              SPEC-001 quality measures are stated in that SPEC and reflected
              in the ICS; SPEC-002..006 quality measures remain outstanding,
              while SPEC-011 now also states its measures.
+             SPEC-008 display project filtering, descending ordering and
+             missing-file JSON output are pinned by tests/test_spec008_graph.py.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
