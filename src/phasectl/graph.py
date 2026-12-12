@@ -108,14 +108,11 @@ class GraphStore:
     def _load(self) -> nx.MultiDiGraph:
         if not os.path.exists(self.path):
             return nx.MultiDiGraph()
-        try:
-            with open(self.path) as f:
-                data = json.load(f)
-            return nx.node_link_graph(
-                data, directed=True, multigraph=True, edges="edges", name="_node_key"
-            )
-        except (json.JSONDecodeError, OSError, KeyError):
-            return nx.MultiDiGraph()
+        with open(self.path) as f:
+            data = json.load(f)
+        return nx.node_link_graph(
+            data, directed=True, multigraph=True, edges="edges", name="_node_key"
+        )
 
     def _save(self) -> None:
         data = nx.node_link_data(self.G, edges="edges", name="_node_key")
