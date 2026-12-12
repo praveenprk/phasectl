@@ -54,7 +54,10 @@ Fix       : Close the six DRAFT SPECs through the required gates and map the rem
             tests/test_spec006_check.py. The backfills describe current behaviour;
             they do not replace the RFC/SPEC gates for future changes.
 Progress  : SPEC-007's register-only behavior is now pinned by
-             tests/test_spec007_index.py.
+              tests/test_spec007_index.py.
+             SPEC-010 quality measures are scoped to its named tested
+             invariants and exclude model-generated synthesis text from
+             determinism; this does not close the six DRAFT backfill SPECs.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
