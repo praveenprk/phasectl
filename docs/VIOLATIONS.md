@@ -51,9 +51,12 @@ Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
 Progress  : SPEC-005 now states how its tested functional-suitability and
              reliability properties are measured, limits the reliability
              claim to the session phase field, and identifies refusal-side
-             effects its invariant tests do not assert. This closes the
-             SPEC-005 quality-measure gap only; V-ENG-002-01 remains OPEN
-             while the six backfilled SPECs remain DRAFT.
+             effects its invariant tests do not assert. This closes only
+             SPEC-005's measure-definition gap. It does not close ENG-STD-007
+             §1.1's separate requirement to measure named characteristics and
+             state `no requirement` (or a constraint) for others across
+             SPEC-001..006; V-ENG-002-01 remains OPEN while the six backfilled
+             SPECs remain DRAFT.
 Fix       : Close the six DRAFT SPECs through the required gates and map the remaining tests to
             INV ids. INV-006-01
             has a focused guard test in
