@@ -132,7 +132,7 @@ Recommend: A, because phasectl already pins its dev tooling exactly (ruff
            the nightly runner works from the same environment and the
            worktree stays clean without a runner-side workaround.
 Raised by: this pull request (docs/questions-uv-lock)
-Status   : ANSWERED 2026-12-10 — A (refined)
+Status   : ANSWERED (governor, 2026-12-10): A → DECISION-009
 Answer   : A, refined: track uv.lock, and make CI install from it with
            `uv sync --locked` so the lock is the environment that is tested
            (a lock CI never reads drifts silently). Dependabot's uv
