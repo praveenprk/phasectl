@@ -25,9 +25,9 @@ INV-008-06 — The display JSON MUST include only sessions matching the selected
 
 ## Quality measures (ENG-STD-007)
 
-**Functional suitability:** For every named graph display, filtering, ordering, rebuild and refusal case specified by this contract and its invariants, the observable output, exit code and graph/SQLite effects MUST match the stated result. This includes the documented JSON and human-readable display responses, project selection and filtering, descending session ordering, rebuild scope and links, refusal messages and exit codes, and the specified graph-sync effects. Where the contract says an effect is absent, the corresponding store MUST remain unchanged.
+**Functional suitability:** For the cases explicitly specified by this contract and its invariants, the observable output, exit code and graph/SQLite effects MUST match the stated result. On the display path, the handler itself does not write SQLite or graph data; the invocation may still retry unsynced graph writes before the handler runs, as stated in the contract. A rebuild writes graph data and graph-sync state as specified. Rebuilt RFC nodes use status `in-progress` and an empty title; rebuilt Decision nodes use an empty summary. This measure does not imply that stores remain unchanged when an invocation retries an unsynced graph.
 
-**Reliability:** Rebuilding from the same SQLite source twice MUST produce the same graph state, including node set and attributes, edges and edge attributes. A rebuild's resulting graph state MUST be repeatable; this does not claim atomicity for a failed rebuild.
+**Reliability:** For an already-synced closed session, repeating `graph --rebuild SESSION` MUST leave the graph's node set, node attributes, edges and edge attributes unchanged, as required by INV-008-02. This measure is limited to that idempotence case; it makes no claim that every rebuild from identical SQLite input produces an identical graph state. It does not claim atomicity for a failed rebuild.
 
 **Pass/fail:** Pass only when every named case matches its specified observable result; any mismatch in output, exit code, or graph/SQLite effects is a failure. No latency or availability target is imposed.
 
