@@ -20,3 +20,9 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 - `--quiet`/`-q` is accepted but unused: it neither suppresses the indexer's error line nor the app callback's `warning: session graph not updated: <Type>: <exception>` on stderr.
 - `_load_config` writes the default config file when it is absent, and the app callback's `_retry_unsynced_graphs` runs before the command, so a `query` invocation can create the config file and SQLite database and can rebuild and write session graph data; none of that is part of this command's contract.
 - `--project` is not checked against configured projects: an unknown name is accepted and then refused for having no stored index.
+
+## Quality measures (ENG-STD-007)
+
+- **Functional suitability:** For every query success, empty-result, malformed-input, and indexer-failure case specified by this contract, the command's observable stdout, stderr, exit code, and subprocess behavior MUST match the stated result. This includes whether the indexer runs and the argv and timeout behavior where specified. An unspecified behavior is not a pass or fail criterion.
+- **Reliability:** Repeated identical queries against unchanged indexed data MUST return the same result. For every named case above, pass means every specified observable result matches this contract; any mismatch is fail.
+- No requirement is imposed for the other ISO/IEC 25010 characteristics.
