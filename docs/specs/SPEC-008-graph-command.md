@@ -14,10 +14,11 @@ INV-008-04 — `graph --rebuild` for an unknown session MUST print `Session not 
 INV-008-05 — `graph --rebuild` for an open session MUST print a message naming the session and stating that only closed sessions can be rebuilt, on stderr, and exit 1. Verified by: tests/test_q004_graph_synced.py::test_graph_rebuild_open_session_reports_it
 INV-008-06 — The display JSON MUST include only sessions matching the selected project, in descending `created_at` order; if the graph file is missing, it MUST return `{"sessions": []}`. Verified by: tests/test_spec008_graph.py::test_graph_json_filters_project_and_orders_sessions_descending, tests/test_spec008_graph.py::test_graph_json_for_missing_file_returns_empty_sessions
 INV-008-07 — Human output for a matching session MUST print the session header followed by its RFC lines and DECISION lines, in that order. Verified by: tests/test_spec008_graph.py::test_graph_human_output_lists_session_then_rfcs_then_decisions
+INV-008-08 — Malformed or unreadable graph data MUST be treated as an empty graph on the display path. Verified by: tests/test_spec008_graph.py::test_graph_json_for_malformed_file_returns_empty_sessions, tests/test_spec008_graph.py::test_graph_json_for_unreadable_file_returns_empty_sessions
 
 ## Open points
 - The display path's project filtering, descending session ordering and missing-file JSON-empty response have focused tests (INV-008-06). JSON formatting beyond that response, the empty-existing-graph response, the missing-file human message, and the graph query failure path remain without focused tests.
-- The `Graph query failed: <exception>` path and the treatment of a malformed or unreadable graph file as empty have no test.
+- The `Graph query failed: <exception>` path remains without focused tests.
 - `--rebuild` with no `SESSION` (rebuild every closed session) and the failure path where one rebuild returns false have no focused test.
 - `--quiet` is accepted but unused; the SPEC does not claim it suppresses or changes any output.
 - A rebuild saves nodes and edges through separate writes, so a failure part-way through can leave the graph partial; the SPEC does not claim atomicity. V-ENG-004-01 records graph divergence after a failed write generally.
