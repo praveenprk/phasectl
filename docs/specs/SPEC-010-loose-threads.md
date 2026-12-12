@@ -53,12 +53,19 @@ measure. No latency or availability target is imposed.
 
 ### Pass/fail
 
-The check procedure is to run each named test cited by INV-010-01 through
+For functional suitability, run each named test cited by INV-010-01 through
 INV-010-07 and compare its observed output and exit behavior with the
 invariant's specified result. A case passes only when that result is observed;
 any mismatch fails the case. Functional suitability passes only when all
-these named tests pass. Reliability passes when repeated runs satisfy the
-determinism criterion above, disregarding only the synthesized line when
-present. Open-point behaviors without a named test are unassessed, not passing
-or failing. No requirement is imposed for the other ISO/IEC 25010
-characteristics.
+these named tests pass.
+
+For reliability, run `uv run --extra dev pytest -q tests/test_loose_command.py`
+ten consecutive times under the same configuration and repository state.
+Reliability passes only if every run passes and each test's deterministic
+collection, exit behavior, and rendering are identical across runs, ignoring
+only the synthesized line when present. The identical-Git-command-outcomes
+condition in the Reliability measure applies; runs with differing Git command
+errors or timeouts do not establish or fail this result and must be repeated
+under matching outcomes. Open-point behaviors without a named test are
+unassessed, not passing or failing. No requirement is imposed for the other
+ISO/IEC 25010 characteristics.
