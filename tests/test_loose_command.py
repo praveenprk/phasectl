@@ -370,21 +370,32 @@ def test_get_uncommitted_reports_numstat_for_modified_file(monkeypatch):
     }
 
 
-def test_get_uncommitted_rename_uses_destination_path_without_numstat(monkeypatch):
-    outputs = iter(
-        [
-            "R  old.txt -> new.txt\n",
-            "4\t1\told.txt\n",
-        ]
-    )
-    monkeypatch.setattr(loose, "_run_git", lambda *args: next(outputs))
+def test_get_uncommitted_rename_uses_destination_path_with_git_numstat(tmp_path):
+    import subprocess
 
-    result = loose.get_uncommitted("/repo")
+    def git(*args):
+        subprocess.run(
+            ["git", "-C", str(tmp_path), *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    git("init", "-q")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "Test")
+    (tmp_path / "old.txt").write_text("one\ntwo\nthree\nfour\nfive\n")
+    git("add", "old.txt")
+    git("commit", "-qm", "initial")
+    git("mv", "old.txt", "new.txt")
+    (tmp_path / "new.txt").write_text("one\ntwo\nchanged\nfour\nfive\nsix\n")
+
+    result = loose.get_uncommitted(str(tmp_path))
 
     assert result == {
         "dirty": True,
         "count": 1,
-        "files": [{"path": "new.txt", "added": 0, "removed": 0}],
+        "files": [{"path": "new.txt", "added": 2, "removed": 1}],
     }
 
 
