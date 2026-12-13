@@ -104,12 +104,15 @@ def test_secret_service_store_passes_key_on_stdin_and_auth_set_does_not_echo(
     monkeypatch.setattr(auth.sys, "platform", "linux")
     monkeypatch.setattr(auth, "_has_security_cli", lambda: False)
     monkeypatch.setattr(auth, "_has_secret_tool", lambda: True)
-    monkeypatch.setattr(getpass, "getpass", lambda _: "secret-test-key")
+    monkeypatch.setattr(getpass, "getpass", lambda _: "  secret-test-key \n")
     calls = []
+    subprocess_output = []
 
     def run(argv, **kwargs):
         calls.append((argv, kwargs))
-        return auth.subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+        result = auth.subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+        subprocess_output.append(result.stdout + result.stderr)
+        return result
 
     monkeypatch.setattr(auth.subprocess, "run", run)
 
@@ -133,6 +136,7 @@ def test_secret_service_store_passes_key_on_stdin_and_auth_set_does_not_echo(
     ]
     assert kwargs["input"] == "secret-test-key"
     assert "secret-test-key" not in " ".join(argv)
+    assert "secret-test-key" not in "".join(subprocess_output)
 
 
 @pytest.mark.parametrize(
