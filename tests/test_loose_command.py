@@ -190,11 +190,14 @@ def test_loose_collect_git_failure_returns_empty_defaults(
     monkeypatch, tmp_path, failure
 ):
     commands = []
+    timeout_error_timeouts = []
 
     def failed_run(command, **kwargs):
         commands.append((command, kwargs))
         if failure == "timeout":
-            raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+            error = subprocess.TimeoutExpired(command, kwargs["timeout"])
+            timeout_error_timeouts.append(error.timeout)
+            raise error
         return subprocess.CompletedProcess(command, 1, stdout="", stderr="git failed")
 
     monkeypatch.setattr(loose.subprocess, "run", failed_run)
@@ -213,6 +216,9 @@ def test_loose_collect_git_failure_returns_empty_defaults(
     }
     assert commands
     assert all(kwargs["timeout"] == 5.0 for _, kwargs in commands)
+    if failure == "timeout":
+        assert timeout_error_timeouts
+        assert all(timeout == 5.0 for timeout in timeout_error_timeouts)
 
 
 def test_loose_collect_failure_preserves_earlier_results(monkeypatch, loose_git_repo):
