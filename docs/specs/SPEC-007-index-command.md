@@ -1,5 +1,5 @@
 # SPEC-007 — `index`: index a project and register its path
-RFC: none (backfill, ENG-STD-002 §4.1; V-ENG-002-01) · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
+RFC: none (backfill, ENG-STD-002 §4.1; V-ENG-002-03) · Status: DRAFT · Quality characteristics constrained (ENG-STD-007): functional suitability, reliability
 
 ## Contract (ENG-STD-003 §6)
 Accepts    : `phasectl index [--project P|-p P] [--path PATH] [--register-only] [--quiet|-q]`. `--project` names the project the index path is stored under; it defaults to `defaults.project` from config, and then to the project inferred from the current directory. `--path` is the absolute or relative path to the project root; when it is omitted, the path previously stored for the project is re-indexed. `--register-only` stores the path without invoking any indexer. `--quiet`/`-q` suppresses the progress lines on stderr.
@@ -21,3 +21,13 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 - The 120-second timeout applies to each of the `index` and `init` subprocess calls, so the `init` fallback can double the wall-clock time of one invocation.
 - `_load_config` writes the default config file when it is absent, and the app callback retries unsynced session graphs before the command runs, so an `index` invocation can create the config file and can emit `warning: session graph not updated: <Type>: <exception>` on stderr; neither is part of the `index` contract.
 - `--quiet`/`-q` suppresses the progress lines on stderr only; the stdout summary and every refusal message are unaffected.
+
+## Quality measures (ENG-STD-007)
+
+### Functional suitability and reliability
+
+For each named success and refusal case in the contract above, check its specified observable results: stdout and stderr, exit code, config writes, and whether the indexer is invoked. On stderr, require the case's specified output; the documented `warning: session graph not updated: <Type>: <exception>` may also appear on any invocation. Do not infer a general absence of writes from a refusal: configuration loading may create the default config file, and the command-entry graph retry may write the session graph on any invocation. Register-only success MUST invoke no indexer. It reports the registration and exits 0; persistence of the absolute path is guaranteed only when `tomli_w` is available, as stated by INV-007-01. Each specified refusal MUST produce its stated output and exit code, make no specified path write, and follow its stated indexer-invocation behavior.
+
+Pass only if every named case matches its stated observable result; fail if any case differs. No latency or availability target is imposed.
+
+No requirement is imposed for the other ISO/IEC 25010 characteristics.

@@ -44,3 +44,24 @@ def test_inv_007_01_register_only_stores_absolute_path_without_indexing(
     with index_config.open("rb") as config_file:
         config = tomllib.load(config_file)
     assert config["projects"]["demo"]["index_path"] == str(project_path.resolve())
+
+
+def test_quality_missing_path_refusal_has_no_path_write_or_indexer_call(
+    index_config, monkeypatch, tmp_path
+):
+    missing_path = tmp_path / "missing-project"
+
+    def fail_if_invoked(*args, **kwargs):
+        pytest.fail("a missing path refusal must not invoke the configured indexer")
+
+    monkeypatch.setattr(cli, "_run_index", fail_if_invoked)
+    original_config = index_config.read_text()
+    result = CliRunner().invoke(
+        cli.app,
+        ["index", "--register-only", "--project", "demo", "--path", str(missing_path)],
+    )
+
+    assert result.exit_code == 1
+    assert result.stdout == ""
+    assert f"Path does not exist: {missing_path}\n" in result.stderr
+    assert index_config.read_text() == original_config
