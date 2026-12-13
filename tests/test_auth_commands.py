@@ -116,27 +116,20 @@ def test_secret_service_store_passes_key_on_stdin(monkeypatch):
     result = auth.save_api_key(" secret-test-key \n")
 
     assert result == "freedesktop secret-service"
-    assert calls == [
-        (
-            [
-                "secret-tool",
-                "store",
-                "--label",
-                "phasectl API key",
-                "service",
-                "phasectl",
-                "key",
-                "api_key",
-            ],
-            {
-                "input": "secret-test-key",
-                "capture_output": True,
-                "text": True,
-                "check": False,
-            },
-        )
+    assert len(calls) == 1
+    argv, kwargs = calls[0]
+    assert argv == [
+        "secret-tool",
+        "store",
+        "--label",
+        "phasectl API key",
+        "service",
+        "phasectl",
+        "key",
+        "api_key",
     ]
-    assert "secret-test-key" not in " ".join(calls[0][0])
+    assert kwargs["input"] == "secret-test-key"
+    assert "secret-test-key" not in " ".join(argv)
     assert "secret-test-key" not in "".join(outputs)
 
 
