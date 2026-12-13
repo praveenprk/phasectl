@@ -58,8 +58,10 @@ Fix       : Close the eleven DRAFT SPECs through the required gates and map the 
 Progress  : SPEC-007's register-only behavior is now pinned by
               tests/test_spec007_index.py.
              SPEC-001 quality measures are stated in that SPEC and reflected
-             in the ICS; SPEC-002..006 quality measures remain outstanding,
-             while SPEC-011 now also states its measures.
+              in the ICS; SPEC-002..006 quality measures remain outstanding,
+              while SPEC-011 now also states its measures. SPEC-011 INV-011-07
+              has partial secret-service subprocess evidence, not evidence that
+              resolves the SPEC-before-TEST ordering violation.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
