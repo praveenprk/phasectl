@@ -135,6 +135,8 @@ def test_secret_service_store_passes_key_on_stdin_and_auth_set_does_not_echo(
         "api_key",
     ]
     assert kwargs["input"] == "secret-test-key"
+    assert kwargs["capture_output"] is True
+    assert kwargs["text"] is True
     assert "secret-test-key" not in " ".join(argv)
     assert "secret-test-key" not in "".join(subprocess_output)
 
