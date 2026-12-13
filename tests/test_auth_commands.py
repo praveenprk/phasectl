@@ -98,24 +98,27 @@ def test_auth_set_uses_hidden_prompt_and_stores_without_echoing(auth_env, monkey
     assert "dummy-test-key" not in result.stdout + result.stderr
 
 
-def test_secret_service_store_passes_key_on_stdin(monkeypatch):
+def test_secret_service_store_passes_key_on_stdin_and_auth_set_does_not_echo(
+    auth_env, monkeypatch
+):
     monkeypatch.setattr(auth.sys, "platform", "linux")
     monkeypatch.setattr(auth, "_has_security_cli", lambda: False)
     monkeypatch.setattr(auth, "_has_secret_tool", lambda: True)
+    monkeypatch.setattr(getpass, "getpass", lambda _: "secret-test-key")
     calls = []
-    outputs = []
 
     def run(argv, **kwargs):
         calls.append((argv, kwargs))
-        output = auth.subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
-        outputs.append(output.stdout + output.stderr)
-        return output
+        return auth.subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
 
     monkeypatch.setattr(auth.subprocess, "run", run)
 
-    result = auth.save_api_key(" secret-test-key \n")
+    result = _invoke(["set"])
 
-    assert result == "freedesktop secret-service"
+    assert result.exit_code == 0
+    assert result.stdout == "key stored in freedesktop secret-service\n"
+    assert result.stderr == ""
+    assert "secret-test-key" not in result.stdout + result.stderr
     assert len(calls) == 1
     argv, kwargs = calls[0]
     assert argv == [
@@ -130,7 +133,6 @@ def test_secret_service_store_passes_key_on_stdin(monkeypatch):
     ]
     assert kwargs["input"] == "secret-test-key"
     assert "secret-test-key" not in " ".join(argv)
-    assert "secret-test-key" not in "".join(outputs)
 
 
 @pytest.mark.parametrize(
