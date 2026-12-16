@@ -78,7 +78,9 @@ Status    : RESOLVED — 2026-12-12, SPEC-007 quality measures aligned with
             success and missing-path refusal cases:
             tests/test_inv_007_01_register_only_stores_absolute_path_without_indexing
             and tests/test_quality_missing_path_refusal_has_no_path_write_or_indexer_call
-            in tests/test_spec007_index.py.
+            in tests/test_spec007_index.py. ENG-STD-007 remains partial:
+            SPEC-007 is the only SPEC addressed by these measures; the other
+            SPECs still need their own measures and no-requirement declarations.
 Anchor    : DECISION-001
 
 ### V-ENG-004-01
