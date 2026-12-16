@@ -4,7 +4,7 @@ RFC: RFC-001 · Status: DRAFT · Quality characteristics constrained (ENG-STD-00
 ## Quality measures (ENG-STD-007)
 
 - **Functional suitability** is measured against INV-002-01..14 and their cited tests, which check only the specific required `start` behavior stated by each invariant.
-- **Reliability** is measured against the failure and state-preservation behavior in INV-002-09 and INV-002-11, using their cited tests. This evidence does not establish reliability beyond those cases.
+- **Reliability** is measured against the failure and state-preservation behavior in INV-002-09, INV-002-10, and INV-002-11, using their cited tests. This evidence does not establish reliability beyond those cases.
 - **Performance efficiency**: No requirement.
 - **Compatibility**: No requirement.
 - **Interaction capability**: No requirement.
