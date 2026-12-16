@@ -59,7 +59,10 @@ Progress  : SPEC-007's register-only behavior is now pinned by
               tests/test_spec007_index.py.
              SPEC-001 quality measures are stated in that SPEC and reflected
              in the ICS; SPEC-002..006 quality measures remain outstanding,
-             while SPEC-011 now also states its measures.
+              while SPEC-011 now also states its measures against
+              INV-011-01..06, limits reliability evidence to INV-011-02 and
+              -05, and is cited in the ICS. This remains partial progress;
+              V-ENG-002-01 stays OPEN.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
