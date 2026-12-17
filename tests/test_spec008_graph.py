@@ -81,12 +81,14 @@ def test_graph_rebuild_without_session_attempts_all_closed_sessions(
         return True
 
     monkeypatch.setattr("phasectl.cli._rebuild_session_graph", rebuild)
-    result = CliRunner().invoke(app, ["graph", "--rebuild"])
+    try:
+        result = CliRunner().invoke(app, ["graph", "--rebuild"])
 
-    assert result.exit_code == 0, result.output
-    assert set(attempted) == {"first", "second"}
-    assert len(attempted) == 2
-    store.conn.close()
+        assert result.exit_code == 0, result.output
+        assert set(attempted) == {"first", "second"}
+        assert len(attempted) == 2
+    finally:
+        store.conn.close()
 
 
 def test_graph_rebuild_failure_reports_and_attempts_subsequent_sessions(
@@ -110,8 +112,11 @@ def test_graph_rebuild_failure_reports_and_attempts_subsequent_sessions(
         return session["id"] != "first"
 
     monkeypatch.setattr("phasectl.cli._rebuild_session_graph", rebuild)
-    result = CliRunner().invoke(app, ["graph", "--rebuild"])
+    try:
+        result = CliRunner().invoke(app, ["graph", "--rebuild"])
 
-    assert result.exit_code == 1
-    assert attempted == ["first", "second", "third"]
-    store.conn.close()
+        assert result.exit_code == 1
+        assert "Graph rebuild failed for session first" in result.output
+        assert attempted == ["first", "second", "third"]
+    finally:
+        store.conn.close()
