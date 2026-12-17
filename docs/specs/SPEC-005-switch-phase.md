@@ -19,5 +19,7 @@ INV-005-04 — With an unknown phase, `switch` MUST print the stated refusal and
 INV-005-05 — A successful switch MUST print the phase name, token budget, and first 150 characters of the system prompt with an ellipsis to stderr; `--quiet`/`-q` MUST suppress that confirmation. Verified by: tests/test_spec005_switch.py::test_inv_005_05_success_confirmation_reports_phase_budget_and_prompt; tests/test_spec005_switch.py::test_inv_005_05_quiet_suppresses_success_confirmation; tests/test_spec005_switch.py::test_inv_005_05_short_quiet_suppresses_success_confirmation
 
 ## Open points
-- The invariant tests do not assert whether SQLite schema initialization or migration occurs on refusal, whether the command-entry graph retry rebuilds an unsynced closed session before refusal, or whether configuration loading creates the config directory or default config file before refusal.
+- Schema initialization or migration on refusal: the invariant tests do not assert whether either occurs.
+- Command-entry graph retry before refusal: the invariant tests do not assert whether it rebuilds an unsynced closed session.
+- Configuration directory and default config file: the invariant tests do not assert whether configuration loading creates either before refusal.
 - The command stores the switched-to phase in the session's `closing_phase` column even though the session remains active.

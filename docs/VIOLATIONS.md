@@ -15,7 +15,7 @@
 
 | ID | Standard | Severity | Status |
 |----|----------|----------|--------|
-| V-ENG-002-01 | ENG-STD-002 §1.1 | HIGH | RESOLVED |
+| V-ENG-002-01 | ENG-STD-002 §1.1 | HIGH | OPEN |
 | V-ENG-004-01 | ENG-STD-004 §4.1 | HIGH | RESOLVED |
 | V-ENG-004-02 | ENG-STD-004 §6.1 | HIGH | RESOLVED |
 | V-ENG-005-01 | ENG-STD-005 §1, §2.2 | HIGH | RESOLVED |
@@ -32,25 +32,18 @@
 
 ### V-ENG-002-01
 SPEC says : ENG-STD-002 §1.1 — "All work passes through five gates, in order." A SPEC precedes TEST and BUILD.
-Code does : The eleven originally backfilled command SPECs had six remaining DRAFT. SPEC-001..003 cite
-             RFC-001; only SPEC-004..006 say "RFC: none". In SPEC-004,
+Code does : Eleven command SPECs remain DRAFT. SPEC-001..003 cite RFC-001; SPEC-004..011 say "RFC: none". In SPEC-004,
              INV-004-02 remains verified by focused tests and the field test.
-Progress  : SPEC-005 now states how its tested functional-suitability and
-             reliability properties are measured, limits the reliability
-             claim to the session phase field, and identifies refusal-side
-             effects its invariant tests do not assert. This closes only
-             SPEC-005's measure-definition gap. It does not close ENG-STD-007
-             §1.1's separate requirement to measure named characteristics and
-             state `no requirement` (or a constraint) for others across
-             SPEC-001..006; V-ENG-002-01 remains OPEN while the six backfilled
-             SPECs remain DRAFT.
-Fix       : Close the six DRAFT SPECs through the required gates and map the remaining tests to
+Severity  : HIGH
+Impact    : The eleven backfilled command SPECs remain DRAFT. SPEC-001..003 cite RFC-001; SPEC-004..011 say "RFC: none". INV-004-02 remains verified by focused tests and the field test. INV-004-01, -03, -04, -05, -06, -07, -08 and -09 have focused tests in tests/test_spec004_status.py; INV-004-01 and -04..06 are also covered by the field test. INV-004-08 observes SQLite rows and stubs the graph write function. INV-006-01 has a focused guard test in tests/test_spec006_check.py. INV-006-06 has focused initialization and existing-store migration tests there that verify database rows and graph data remain unchanged. Remaining gaps leave behaviour without adequate test evidence. A behaviour change cannot yet be checked against a fully gated contract.
+Progress  : SPEC-005 now states how its tested functional-suitability and reliability properties are measured, limits the reliability claim to the session phase field, and identifies refusal-side effects its invariant tests do not assert. This closes only SPEC-005's measure-definition gap. It does not close ENG-STD-007 §1.1's separate requirement to measure named characteristics and state `no requirement` (or a constraint) for others across SPEC-001..011; V-ENG-002-01 remains OPEN while the eleven backfilled SPECs remain DRAFT.
+Fix       : Close the eleven DRAFT SPECs through the required gates and map the remaining tests to
              INV ids. INV-006-01
              has a focused guard test in
              tests/test_spec006_check.py. The backfills describe current behaviour;
              they do not replace the RFC/SPEC gates for future changes.
-Status    : RESOLVED — 2026-12-12, quality measure progress for SPEC-005 documented;
-            six backfilled SPECs remain DRAFT.
+Status    : OPEN — SPEC-005 quality measure progress documented 2026-12-12;
+            eleven backfilled SPECs remain DRAFT.
 When      : Before the next feature.
 Anchor    : DECISION-001
 
