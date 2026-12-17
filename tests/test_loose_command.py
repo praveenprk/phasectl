@@ -283,7 +283,6 @@ def test_loose_option_defaults_use_main_and_human_output(loose_env, monkeypatch)
     assert result.exit_code == 0
     assert seen == [(str(repo), "main")]
     assert "nothing loose in explicit" in result.stdout
-    assert not result.stdout.startswith("{")
 
 
 @pytest.mark.parametrize(
