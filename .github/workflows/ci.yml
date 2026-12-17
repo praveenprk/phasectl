@@ -93,6 +93,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sh scripts/hooks/test
 
+  violations-register:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sh tests/test_violations_generated.sh
+
   dependency-audit:
     needs: changes
     if: needs.changes.outputs.code == 'true'
