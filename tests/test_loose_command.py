@@ -266,6 +266,26 @@ def test_loose_explicit_project_resolution_and_quiet_output(loose_env, monkeypat
     assert "topic" in result.stdout
 
 
+def test_loose_option_defaults_use_main_and_human_output(loose_env, monkeypatch):
+    runner, repo, _ = loose_env
+    seen = []
+    original = cli.loose_collect
+    monkeypatch.setattr(
+        cli,
+        "loose_collect",
+        lambda path, base, progress: (
+            seen.append((path, base)) or original(path, base, progress)
+        ),
+    )
+
+    result = runner.invoke(cli.app, ["loose", "--project", "explicit"])
+
+    assert result.exit_code == 0
+    assert seen == [(str(repo), "main")]
+    assert "nothing loose in explicit" in result.stdout
+    assert not result.stdout.startswith("{")
+
+
 @pytest.mark.parametrize(
     ("args", "message"),
     [
