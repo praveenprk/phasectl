@@ -71,7 +71,7 @@ Anchor    : DECISION-001
 
 ### V-ENG-004-01
 SPEC says : ENG-STD-004 §4.1 — "Errors MUST NOT be silently swallowed." ENG-P-08 — fail closed.
-Code does : src/phasectl/api.py:100-138 `persist_session_graph` catches graph open, write and close failures and warns on stderr (#31, INV-001-12). `phasectl close` still reports success once SQLite holds the session, so the graph can stay partial, with no retry or reconciliation.
+Code does : `close` warns on failed graph persistence (#31); every command retries unsynced closed sessions, and `graph --rebuild [SESSION]` reconciles from SQLite (#63; tests/test_q004_graph_synced.py).
 Severity  : HIGH
 Impact    : The session graph silently diverges from SQLite. `phasectl graph` under-reports linked RFCs and DECISIONs without any signal.
 Fix       : `close` commits to SQLite before the graph write and the two share no transaction, so a graph failure after the commit leaves the graph partial, and re-running `close` cannot recover a closed session. Reversing the order only inverts the failure window, and a killed process can leave either partial state. So define failure reporting and a retry, reconciliation or compensation strategy before changing persistence order. The original SQLite turns stay the source record for rebuilding the graph. A minimum first step is to report the failure on stderr with a non-zero exit, or a warning, and leave SQLite as the source record.
