@@ -38,7 +38,6 @@ Code does : Eleven shipped commands have DRAFT backfill SPECs: close (SPEC-001),
             (SPEC-011, including auth set, auth status and auth remove). The original design
             lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed).
 Severity  : HIGH
-<<<<<<< HEAD
 Impact    : The eleven backfilled command SPECs remain DRAFT. SPEC-001..003 cite
             RFC-001; SPEC-004..011 say "RFC: none". In SPEC-004,
             INV-004-02 remains verified by focused tests and the field test.
