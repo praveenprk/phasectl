@@ -42,13 +42,13 @@ Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
             INV-004-01 through INV-004-09 have focused tests in
             tests/test_spec004_status.py; INV-004-08 observes SQLite rows and
             stubs the graph write function. INV-006-01 has a focused test in
-            tests/test_spec006_check.py. Remaining gaps leave behaviour
-            without adequate test evidence. A behaviour change cannot yet be
-            checked against a fully gated contract.
-Fix       : Backfill SPECs for the remaining commands, then close the six DRAFT SPECs through the
-            required gates and map the remaining tests to INV ids. INV-006-01 has a focused guard test in
-            tests/test_spec006_check.py. The backfills describe current behaviour;
-            they do not replace the RFC/SPEC gates for future changes.
+            tests/test_spec006_check.py. The remaining gaps are the command
+            SPECs and the gates needed to close the six DRAFT SPECs; a behaviour
+            change cannot yet be checked against a fully gated contract.
+Fix       : Backfill SPECs for the remaining commands (graph, index, loose,
+            query, auth set, auth status, auth remove), then close the six DRAFT
+            SPECs through the required gates. The backfills describe current
+            behaviour; they do not replace the RFC/SPEC gates for future changes.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
