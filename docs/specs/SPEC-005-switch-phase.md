@@ -8,12 +8,13 @@ Refuses    : No project can be resolved → stderr `no project specified. Pass -
 
 ## Invariants
 INV-005-01 — When an active session exists for the resolved project and `PH` resolves, `switch` MUST set that session's `closing_phase` to `PH` in SQLite. Verified by: tests/test_spec005_switch.py::test_inv_005_01_02_success_persists_phase_without_turns_or_graph
-INV-005-02 — Switching phase MUST NOT add or alter turns, close the session, or write a graph record. Verified by: tests/test_spec005_switch.py::test_inv_005_01_02_success_persists_phase_without_turns_or_graph
+INV-005-02 — The switch handler MUST NOT add or alter turns, close the session, or write a graph record. Exception: the command-entry graph retry may write a graph record before the handler runs. Verified by: tests/test_spec005_switch.py::test_inv_005_01_02_success_persists_phase_without_turns_or_graph; tests/test_spec005_switch.py::test_inv_005_02_command_entry_retry_may_write_graph
 INV-005-03 — With no active session for the resolved project, `switch` MUST print the stated refusal on stderr, exit 3, and MUST NOT update a session. Verified by: tests/test_spec005_switch.py::test_inv_005_03_no_active_session_refuses_without_update; tests/test_spec005_switch.py::test_inv_005_03_closed_session_closing_phase_is_unchanged
 INV-005-04 — With an unknown phase, `switch` MUST print the stated refusal and sorted available phase names on stderr, exit 1, and MUST NOT update a session. Verified by: tests/test_spec005_switch.py::test_inv_005_04_unknown_phase_refuses_with_sorted_names_without_update
 INV-005-05 — A successful switch MUST print the phase name, token budget, and first 150 characters of the system prompt with an ellipsis to stderr; `--quiet`/`-q` MUST suppress that confirmation. Verified by: tests/test_spec005_switch.py::test_inv_005_05_success_confirmation_reports_phase_budget_and_prompt; tests/test_spec005_switch.py::test_inv_005_05_quiet_suppresses_success_confirmation; tests/test_spec005_switch.py::test_inv_005_05_short_quiet_suppresses_success_confirmation
 
 ## Open points
 - Opening the SQLite store initializes or migrates its schema before the command determines whether a session is active or the phase name is valid; those setup writes can occur on refusal.
+- The command-entry graph retry can rebuild the graph of an unsynced closed session before the switch handler runs.
 - The command stores the switched-to phase in the session's `closing_phase` column even though the session remains active.
 - Configuration loading can create the config directory and default config file before either refusal.

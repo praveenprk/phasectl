@@ -7,6 +7,7 @@ import pytest
 from typer.testing import CliRunner
 
 from phasectl import api, cli, graph, provider
+from phasectl.store import SQLiteStore
 
 INFER_PROJECT_FROM_CWD = cli._infer_project_from_cwd
 
@@ -92,6 +93,60 @@ def test_check_does_not_make_api_request_or_write_graph(check_env, monkeypatch):
 
     assert result.exit_code == 0
     assert graph_writes == []
+
+
+def test_inv_006_01_command_entry_retry_may_write_graph(
+    check_env, monkeypatch, tmp_path
+):
+    runner, _, _ = check_env
+    config = {
+        "defaults": {"project": "project"},
+        "storage": {"db_path": str(tmp_path / "sessions.db")},
+        "graph": {"path": str(tmp_path / "graph.json")},
+    }
+    monkeypatch.setattr(cli, "_load_config", lambda: config)
+    store = SQLiteStore(config["storage"]["db_path"])
+    store.create_session("closed", "project", "design", "2026-01-01T00:00:00")
+    store.close_session("closed", "design", "RFC-12 DECISION-3", 0)
+    assert store.unsynced_closed_sessions()
+
+    real_persist = api.persist_session_graph
+    writes = []
+    graph_writes = []
+
+    for method in (
+        "save_session_node",
+        "save_rfc",
+        "save_decision",
+        "link_session_rfc",
+        "link_session_decision",
+    ):
+        original = getattr(graph.GraphStore, method)
+
+        def record_graph_write(self, *args, _method=method, _original=original):
+            graph_writes.append(_method)
+            return _original(self, *args)
+
+        monkeypatch.setattr(graph.GraphStore, method, record_graph_write)
+
+    def record_persist(*args, **kwargs):
+        writes.append(args[0])
+        return real_persist(*args, **kwargs)
+
+    monkeypatch.setattr(cli, "persist_session_graph", record_persist)
+    result = runner.invoke(cli.app, ["check", "--json"])
+
+    assert result.exit_code == 0
+    assert writes == ["closed"]
+    assert graph_writes == [
+        "save_session_node",
+        "save_rfc",
+        "link_session_rfc",
+        "save_decision",
+        "link_session_decision",
+    ]
+    assert store.get_session("closed")["graph_synced"] == 1
+    assert "warning: session graph not updated" not in result.output
 
 
 @pytest.mark.parametrize(
@@ -217,6 +272,105 @@ def test_check_db_counts_sessions_without_writing_data(check_env, monkeypatch):
             ("b",),
         ]
     assert not (config_dir / "graph.json").exists()
+
+
+def test_check_db_initialization_does_not_write_rows(check_env):
+    runner, config_dir, _ = check_env
+    db_path = config_dir / "sessions.db"
+    assert not db_path.exists()
+
+    result = runner.invoke(cli.app, ["check", "--json"])
+    payload = json.loads(result.stdout)
+    db_check = next(row for row in payload["checks"] if row["name"] == "db")
+
+    assert result.exit_code == 0
+    assert db_check == {
+        "name": "db",
+        "ok": True,
+        "status": "ok",
+        "message": "sessions.db (0 sessions)",
+    }
+    with sqlite3.connect(db_path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM sessions").fetchone() == (0,)
+        assert connection.execute("SELECT COUNT(*) FROM turns").fetchone() == (0,)
+    assert not (config_dir / "graph.json").exists()
+
+
+def test_check_db_migration_does_not_write_session_or_turn_rows(check_env):
+    runner, config_dir, _ = check_env
+    db_path = config_dir / "sessions.db"
+    graph_path = config_dir / "graph.json"
+    graph_path.write_text('{"sentinel": "unchanged"}')
+    graph_before = graph_path.read_bytes()
+    with sqlite3.connect(db_path) as connection:
+        connection.execute(
+            """CREATE TABLE sessions (
+                id TEXT PRIMARY KEY, project TEXT NOT NULL, created_at TEXT NOT NULL,
+                closed_at TEXT, opening_phase TEXT NOT NULL, closing_phase TEXT,
+                final_summary TEXT, total_tokens INTEGER DEFAULT 0
+            )"""
+        )
+        connection.execute(
+            """INSERT INTO sessions
+               (id, project, created_at, opening_phase)
+               VALUES ('seeded', 'project', 'now', 'phase')"""
+        )
+        connection.execute(
+            """CREATE TABLE turns (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL,
+                phase TEXT NOT NULL, role TEXT NOT NULL, content TEXT NOT NULL,
+                token_estimate INTEGER NOT NULL, timestamp TEXT NOT NULL,
+                compressed INTEGER NOT NULL DEFAULT 0
+            )"""
+        )
+        connection.execute(
+            """INSERT INTO turns
+               (session_id, phase, role, content, token_estimate, timestamp)
+               VALUES ('seeded', 'phase', 'user', 'keep this turn', 3, 'now')"""
+        )
+        sessions_before = connection.execute(
+            "SELECT id, project, created_at, closed_at, opening_phase, closing_phase, "
+            "final_summary, total_tokens FROM sessions"
+        ).fetchall()
+        turns_before = connection.execute(
+            "SELECT id, session_id, phase, role, content, token_estimate, timestamp, "
+            "compressed FROM turns"
+        ).fetchall()
+
+    result = runner.invoke(cli.app, ["check", "--json"])
+    payload = json.loads(result.stdout)
+    db_check = next(row for row in payload["checks"] if row["name"] == "db")
+
+    assert result.exit_code == 0
+    assert db_check["message"] == "sessions.db (1 sessions)"
+    with sqlite3.connect(db_path) as connection:
+        assert (
+            connection.execute(
+                "SELECT id, project, created_at, closed_at, opening_phase, closing_phase, "
+                "final_summary, total_tokens FROM sessions"
+            ).fetchall()
+            == sessions_before
+        )
+        assert (
+            connection.execute(
+                "SELECT id, session_id, phase, role, content, token_estimate, timestamp, "
+                "compressed FROM turns"
+            ).fetchall()
+            == turns_before
+        )
+        assert connection.execute(
+            "SELECT graph_summary, graph_synced FROM sessions WHERE id = 'seeded'"
+        ).fetchone() == (None, 0)
+        assert connection.execute(
+            "SELECT origin FROM turns WHERE session_id = 'seeded'"
+        ).fetchone() == (None,)
+        assert {
+            row[1] for row in connection.execute("PRAGMA table_info(sessions)")
+        } >= {"graph_summary", "graph_synced"}
+        assert "origin" in {
+            row[1] for row in connection.execute("PRAGMA table_info(turns)")
+        }
+    assert graph_path.read_bytes() == graph_before
 
 
 def test_check_project_precedence_and_longest_matching_index(

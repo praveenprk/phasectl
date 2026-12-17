@@ -26,32 +26,45 @@
 | V-ENG-004-03 | ENG-STD-004 §0, §6.1 | HIGH | RESOLVED |
 | V-ENG-008-01 | ENG-STD-008 security | HIGH | RESOLVED |
 | V-ENG-008-06 | ENG-STD-008 changelog | HIGH | RESOLVED |
+| V-ENG-005-03 | ENG-STD-005 §5.1 | HIGH | RESOLVED |
 
 ---
 
 ### V-ENG-002-01
 SPEC says : ENG-STD-002 §1.1 — "All work passes through five gates, in order." A SPEC precedes TEST and BUILD.
-Code does : Six shipped commands have DRAFT backfill SPECs: close (SPEC-001), start (SPEC-002),
-            chat (SPEC-003), status (SPEC-004), switch (SPEC-005), and check (SPEC-006).
-            The remaining commands without SPECs are graph, index, loose, query, auth set,
-            auth status, and auth remove. They describe current behaviour; the original design
+Code does : Eleven shipped commands have DRAFT backfill SPECs: close (SPEC-001), start (SPEC-002),
+            chat (SPEC-003), status (SPEC-004), switch (SPEC-005), check (SPEC-006), index
+            (SPEC-007), graph (SPEC-008), query (SPEC-009), loose (SPEC-010), and auth
+            (SPEC-011, including auth set, auth status and auth remove). The original design
             lived in docs/internal/DESIGN.md and ARCHITECTURE.md (since removed).
 Severity  : HIGH
-Impact    : The six backfilled command SPECs remain DRAFT. SPEC-001..003 cite
-            RFC-001; only SPEC-004..006 say "RFC: none". In SPEC-004..006,
-            INV-004-01, INV-004-02, INV-004-04,
-            INV-004-05 and INV-004-06 are verified only by the field test.
-             INV-004-03, INV-004-07, INV-004-08 and INV-004-09 now have focused
-            tests in tests/test_spec004_status.py; INV-004-08 observes SQLite
-            rows and stubs the graph write function. Remaining gaps leave
-             behaviour without adequate test evidence. A behaviour change
-             cannot yet be checked against a fully gated contract.
-Fix       : Backfill SPECs for the remaining commands, then close the six DRAFT SPECs through the
-            required gates and map the remaining tests to INV ids. Remaining
-            test gaps: INV-004-01, INV-004-02, INV-004-04, INV-004-05,
-            INV-004-06. INV-006-01 now has a focused guard test in
+Impact    : The eleven backfilled command SPECs remain DRAFT. SPEC-001..003 cite
+            RFC-001; SPEC-004..011 say "RFC: none". In SPEC-004,
+            INV-004-02 remains verified by focused tests and the field test.
+            INV-004-01, -03, -04, -05, -06, -07, -08 and -09 have focused
+            tests in tests/test_spec004_status.py; INV-004-01 and -04..06 are
+            also covered by the field test. INV-004-08 observes SQLite rows
+            and stubs the graph write function. INV-006-01 has a focused
+            guard test in tests/test_spec006_check.py. INV-006-06 has focused
+            initialization and existing-store migration tests there that
+            verify database rows and graph data remain unchanged. Remaining gaps leave
+            behaviour without adequate test evidence. A behaviour change
+            cannot yet be checked against a fully gated contract.
+Fix       : Close the eleven DRAFT SPECs through the required gates and map the remaining tests to
+            INV ids. INV-006-01
+            has a focused guard test in
             tests/test_spec006_check.py. The backfills describe current behaviour;
             they do not replace the RFC/SPEC gates for future changes.
+Progress  : SPEC-007's register-only behavior is now pinned by
+              tests/test_spec007_index.py.
+              SPEC-001 quality measures are stated in that SPEC and reflected
+              in the ICS; SPEC-002..006 quality measures remain outstanding,
+              while SPEC-011 now also states its measures. SPEC-009 refusal
+              behavior is covered by tests for missing and empty index paths,
+              unavailable indexer, launch exception, timeout, nonzero exit
+              with stderr and without stderr, and successful output beginning
+              with the refusal prefix (tests/test_spec009_query.py and
+              tests/test_spec009_query_errors.py).
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
@@ -72,7 +85,7 @@ SPEC says : ENG-STD-004 §6.1 — "Each project MUST pin one formatter and one l
 Code does : No formatter or linter is configured in pyproject.toml. There is no CI (.github/ absent), so tests and checks run only by hand.
 Severity  : HIGH
 Impact    : Style and test regressions are caught only if someone remembers to run them.
-Fix       : ruff 0.17.5 pinned as the formatter and linter (pyproject.toml, explicit rule set E4, E7, E9, F, I). .github/workflows/ci.yml runs `ruff check`, `ruff format --check`, `python -m pytest` on Python 3.11 and 3.13, and `scripts/hooks/test`. The ruleset `main-branch-integrity` requires all of them.
+Fix       : ruff 0.17.6 pinned as the formatter and linter (pyproject.toml, explicit rule set E4, E7, E9, F, I). .github/workflows/ci.yml runs `ruff check`, `ruff format --check`, `python -m pytest` on Python 3.11 and 3.13, and `scripts/hooks/test`. The ruleset `main-branch-integrity` requires all of them.
 When      : 2026-11-16
 Status    : RESOLVED
 Anchor    : DECISION-001
@@ -155,4 +168,18 @@ Impact    : Users cannot see what changed between releases without reading git h
 Fix       : CHANGELOG.md in Keep a Changelog format, backfilled from v0.1.0 (2026-08-02) and merged pull requests #2–#24.
 When      : 2026-11-26
 Status    : RESOLVED — CHANGELOG.md added in this change
+Anchor    : DECISION-001
+
+### V-ENG-005-03
+SPEC says : ENG-STD-005 §5.1 (eng-principles audit check `signed`, MUST; OpenSSF Scorecard Signed-Releases) — the latest release tag is signed.
+Code does : The only tag, v0.1.0, is annotated but not signed. 0.2.0 (CHANGELOG, pyproject.toml) was never tagged.
+Severity  : HIGH (audit: OpenSSF Scorecard Signed-Releases, High)
+Impact    : A user cannot verify that a release came from the maintainer.
+Fix       : Release 0.2.0 as an SSH-signed tag on `stable`, cut by the governor after main is merged to stable. This change only prepares the CHANGELOG (0.2.0 dated 2026-12-08, the Unreleased Q-004 entries folded in); it does not tag.
+When      : 2026-12-08
+Status    : RESOLVED — 2026-12-08, SSH-signed annotated tag v0.2.0 on stable
+            merge commit 8682972 (#85), whose second parent is main 8705cad,
+            the commit the release record names. GitHub verifies the tag
+            signature (verified: true, reason: valid). Release published
+            from the tag.
 Anchor    : DECISION-001
