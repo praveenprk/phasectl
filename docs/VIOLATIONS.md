@@ -32,7 +32,7 @@
 
 ### V-ENG-002-01
 SPEC says : ENG-STD-002 §1.1 — "All work passes through five gates, in order." A SPEC precedes TEST and BUILD.
-Code does : Eleven shipped commands have DRAFT backfill SPECs. The original six backfills are
+Code does : Eleven shipped commands have DRAFT backfill SPECs. The first six numbered backfills are
             close (SPEC-001), start (SPEC-002), chat (SPEC-003), status (SPEC-004),
             switch (SPEC-005), and check (SPEC-006). The remaining command SPECs are
             index (SPEC-007), graph (SPEC-008), query (SPEC-009), loose (SPEC-010),
