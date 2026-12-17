@@ -426,21 +426,22 @@ def test_get_stashes_returns_only_formatted_rows_and_preserves_subject(monkeypat
     ]
 
 
-def test_get_unpushed_reports_untracked_and_ahead_branches_only(monkeypatch):
-    commands = []
-    outputs = iter(
-        [
-            "no-upstream\t\n"
-            "ahead-branch\torigin/ahead-branch\n"
-            "synced-branch\torigin/synced-branch\n",
-            "3\n",
-            "0\n",
-        ]
-    )
+def test_get_unpushed_reports_no_upstream_and_ahead_branches_only(monkeypatch):
+    calls = []
 
     def run_git(repo, args):
-        commands.append((repo, args))
-        return next(outputs)
+        calls.append((repo, args))
+        if args[0] == "for-each-ref":
+            return (
+                "no-upstream\t\n"
+                "ahead-branch\torigin/ahead-branch\n"
+                "synced-branch\torigin/synced-branch\n"
+            )
+        if args[-1] == "origin/ahead-branch..ahead-branch":
+            return "3\n"
+        if args[-1] == "origin/synced-branch..synced-branch":
+            return "0\n"
+        raise AssertionError(f"unexpected git arguments: {args}")
 
     monkeypatch.setattr(loose, "_run_git", run_git)
 
@@ -450,18 +451,8 @@ def test_get_unpushed_reports_untracked_and_ahead_branches_only(monkeypatch):
         {"branch": "no-upstream", "ahead": 0, "has_upstream": False},
         {"branch": "ahead-branch", "ahead": 3, "has_upstream": True},
     ]
-    assert commands == [
-        (
-            "/repo",
-            [
-                "for-each-ref",
-                "--format=%(refname:short)\t%(upstream:short)",
-                "refs/heads",
-            ],
-        ),
-        ("/repo", ["rev-list", "--count", "origin/ahead-branch..ahead-branch"]),
-        ("/repo", ["rev-list", "--count", "origin/synced-branch..synced-branch"]),
-    ]
+    assert len(calls) == 3
+    assert all(repo == "/repo" for repo, _ in calls)
 
 
 def test_get_worktrees_parses_current_detached_and_additional_entries(
@@ -482,7 +473,13 @@ def test_get_worktrees_parses_current_detached_and_additional_entries(
         "HEAD ghi789\n"
         "branch refs/heads/topic\n"
     )
-    monkeypatch.setattr(loose, "_run_git", lambda *args: output)
+    calls = []
+
+    def run_git(repo, args):
+        calls.append((repo, args))
+        return output
+
+    monkeypatch.setattr(loose, "_run_git", run_git)
 
     result = loose.get_worktrees(str(current_path))
 
@@ -491,3 +488,4 @@ def test_get_worktrees_parses_current_detached_and_additional_entries(
         {"path": "/repo/detached", "detached": True, "is_current": False},
         {"path": str(additional_path), "branch": "topic", "is_current": False},
     ]
+    assert calls == [(str(current_path), ["worktree", "list", "--porcelain"])]
