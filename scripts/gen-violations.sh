@@ -12,6 +12,9 @@ trap 'rm -f "$tmp" "$tmp.trim"' 0 HUP INT TERM
 # phasectl — Violations Register
 # Generated from docs/violations/*.md; do not edit.
 #
+# Append only. No violation is ever removed. A violation may be marked
+# RESOLVED with date and commit reference.
+#
 # Severity (eng-principles ENG-STD-006 §2.3):
 #   CRITICAL — a MUST is broken now · HIGH — a MUST is degraded
 #   MEDIUM — a SHOULD is broken · LOW — debt
@@ -28,7 +31,7 @@ EOF
     for entry in "$root"/docs/violations/*.md; do
         id=${entry##*/}
         id=${id%.md}
-        standard=$(sed -n 's/^SPEC says : \(.*\) —.*/\1/p' "$entry" | head -n 1)
+        standard=$(sed -n 's/^SPEC says : \([^—]*\) —.*/\1/p' "$entry" | head -n 1)
         severity=$(sed -n 's/^Severity  : //p' "$entry" | head -n 1)
         status=$(sed -n 's/^Status    : //p' "$entry" | head -n 1 | sed 's/ —.*//; s/ (.*//')
         printf '| %s | %s | %s | %s |\n' "$id" "$standard" "$severity" "$status"

@@ -2,6 +2,9 @@
 # phasectl — Violations Register
 # Generated from docs/violations/*.md; do not edit.
 #
+# Append only. No violation is ever removed. A violation may be marked
+# RESOLVED with date and commit reference.
+#
 # Severity (eng-principles ENG-STD-006 §2.3):
 #   CRITICAL — a MUST is broken now · HIGH — a MUST is degraded
 #   MEDIUM — a SHOULD is broken · LOW — debt
@@ -15,11 +18,11 @@
 | ID | Standard | Severity | Status |
 |----|----------|----------|--------|
 | V-ENG-002-01 | ENG-STD-002 §1.1 | HIGH | OPEN |
-| V-ENG-002-02 | ENG-STD-002 §1.1 — "All work passes through five gates, in order." §4.1 | CRITICAL (per §4.1; proposed, governor to confirm) | RESOLVED |
-| V-ENG-004-01 | ENG-STD-004 §4.1 — "Errors MUST NOT be silently swallowed." ENG-P-08 | HIGH | RESOLVED |
+| V-ENG-002-02 | ENG-STD-002 §1.1 | CRITICAL (per §4.1; proposed, governor to confirm) | RESOLVED |
+| V-ENG-004-01 | ENG-STD-004 §4.1 | HIGH | RESOLVED |
 | V-ENG-004-02 | ENG-STD-004 §6.1 | HIGH | RESOLVED |
-| V-ENG-004-03 | ENG-STD-004 §0.1 — code is any executable text, scripts included; §6.1 | HIGH | RESOLVED |
-| V-ENG-005-01 | ENG-STD-005 §1.3 — every commit MUST carry a resolving anchor. §2.2 | HIGH | RESOLVED |
+| V-ENG-004-03 | ENG-STD-004 §0.1 | HIGH | RESOLVED |
+| V-ENG-005-01 | ENG-STD-005 §1.3 | HIGH | RESOLVED |
 | V-ENG-005-02 | ENG-STD-005 §1.3 | HIGH (proposed; governor to confirm) | RESOLVED |
 | V-ENG-005-03 | ENG-STD-005 §5.1 (eng-principles audit check `signed`, MUST; OpenSSF Scorecard Signed-Releases) | HIGH (audit: OpenSSF Scorecard Signed-Releases, High) | RESOLVED |
 | V-ENG-006-01 | ENG-STD-006 §1 | HIGH | RESOLVED |
