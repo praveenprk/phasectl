@@ -64,7 +64,9 @@ Progress  : SPEC-007's register-only behavior is now pinned by
               unavailable indexer, launch exception, timeout, nonzero exit
               with stderr and without stderr, and successful output beginning
               with the refusal prefix (tests/test_spec009_query.py and
-              tests/test_spec009_query_errors.py).
+              tests/test_spec009_query_errors.py). SPEC-011 INV-011-05 maps
+              the no-stored-key removal case to
+              tests/test_auth_commands.py::test_auth_remove_with_no_stored_key.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001
