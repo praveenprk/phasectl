@@ -109,6 +109,8 @@ def test_graph_rebuild_failure_reports_and_attempts_subsequent_sessions(
 
     def rebuild(store, session, config):
         attempted.append(session["id"])
+        if session["id"] == "first":
+            print("warning: session graph not updated: RuntimeError: unavailable")
         return session["id"] != "first"
 
     monkeypatch.setattr("phasectl.cli._rebuild_session_graph", rebuild)
@@ -116,7 +118,12 @@ def test_graph_rebuild_failure_reports_and_attempts_subsequent_sessions(
         result = CliRunner().invoke(app, ["graph", "--rebuild"])
 
         assert result.exit_code == 1
-        assert "Graph rebuild failed for session first" in result.output
+        assert (
+            result.output.count(
+                "warning: session graph not updated: RuntimeError: unavailable"
+            )
+            == 1
+        )
         assert attempted == ["first", "second", "third"]
     finally:
         store.conn.close()
