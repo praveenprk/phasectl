@@ -31,6 +31,8 @@ phasectl follows [eng-principles](https://github.com/praveenprk/eng-principles)
 (DECISION-001). Registers: [docs/DECISIONS.md](docs/DECISIONS.md),
 [docs/VIOLATIONS.md](docs/VIOLATIONS.md),
 [docs/conformance/phasectl-ICS.md](docs/conformance/phasectl-ICS.md).
+Edit violations in `docs/violations/<ID>.md`, then run
+`scripts/gen-violations.sh` to regenerate `docs/VIOLATIONS.md`.
 
 Install the hooks once per clone:
 
