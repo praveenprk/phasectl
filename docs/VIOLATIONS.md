@@ -57,6 +57,11 @@ Fix       : Close the eleven DRAFT SPECs through the required gates and map the 
             they do not replace the RFC/SPEC gates for future changes.
 Progress  : SPEC-007's register-only behavior is now pinned by
               tests/test_spec007_index.py.
+              This change adds focused coverage for SPEC-008 INV-008-07
+              and INV-008-08, including one persistence warning on an actual
+              rebuild failure and proof that `closed_sessions()` excludes
+              rows without `closed_at`. This is partial progress only: the
+              eleven DRAFT SPECs and remaining test gaps are not all closed.
               SPEC-001 quality measures are stated in that SPEC and reflected
               in the ICS; SPEC-002..006 quality measures remain outstanding,
               while SPEC-011 now also states its measures. SPEC-009 refusal
