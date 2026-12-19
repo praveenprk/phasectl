@@ -34,6 +34,22 @@ def _status(*args):
     return CliRunner().invoke(app, ["status", *args])
 
 
+def test_status_config_load_error_propagates(monkeypatch):
+    class ConfigLoadError(Exception):
+        pass
+
+    def fail_load_config():
+        raise ConfigLoadError("distinctive config load failure")
+
+    monkeypatch.setattr("phasectl.cli._load_config", fail_load_config)
+
+    result = _status()
+
+    assert isinstance(result.exception, ConfigLoadError)
+    assert str(result.exception) == "distinctive config load failure"
+    assert result.stdout == ""
+
+
 def test_inv_004_01_active_session_precedes_closed_history(env):
     store, _, _, _ = env
     closed = open_session(store, "proj", "old")
