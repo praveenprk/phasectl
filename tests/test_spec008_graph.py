@@ -107,13 +107,30 @@ def test_graph_rebuild_failure_reports_and_attempts_subsequent_sessions(
         store.close_session(session_id, "design", "RFC-12 DECISION-3", 0)
     attempted = []
 
-    def rebuild(store, session, config):
-        attempted.append(session["id"])
-        if session["id"] == "first":
-            print("warning: session graph not updated: RuntimeError: unavailable")
-        return session["id"] != "first"
+    class FailingGraphStore:
+        def save_session_node(self, session_id, project, created_at):
+            attempted.append(session_id)
+            if session_id == "first":
+                raise RuntimeError("unavailable")
 
-    monkeypatch.setattr("phasectl.cli._rebuild_session_graph", rebuild)
+        def save_rfc(self, *args):
+            pass
+
+        def link_session_rfc(self, *args):
+            pass
+
+        def save_decision(self, *args):
+            pass
+
+        def link_session_decision(self, *args):
+            pass
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(
+        "phasectl.api._get_graph_store", lambda config: FailingGraphStore()
+    )
     try:
         result = CliRunner().invoke(app, ["graph", "--rebuild"])
 
@@ -125,5 +142,26 @@ def test_graph_rebuild_failure_reports_and_attempts_subsequent_sessions(
             == 1
         )
         assert attempted == ["first", "second", "third"]
+    finally:
+        store.conn.close()
+
+
+def test_graph_rebuild_all_excludes_sessions_without_closed_at(tmp_path, monkeypatch):
+    store = SQLiteStore(str(tmp_path / "sessions.db"))
+    config = {
+        "defaults": {"project": "proj"},
+        "storage": {"db_path": str(tmp_path / "sessions.db")},
+        "graph": {"path": str(tmp_path / "graph.json")},
+    }
+    monkeypatch.setattr("phasectl.cli._load_config", lambda: config)
+    monkeypatch.setattr("phasectl.cli._retry_unsynced_graphs", lambda: None)
+    store.create_session("open", "proj", "design", "2026-01-01T00:00:00")
+
+    try:
+        assert store.closed_sessions() == []
+        result = CliRunner().invoke(app, ["graph", "--rebuild"])
+
+        assert result.exit_code == 0, result.output
+        assert "warning:" not in result.output
     finally:
         store.conn.close()
