@@ -443,3 +443,68 @@ def test_get_stashes_returns_only_formatted_rows_and_preserves_subject(monkeypat
             "subject": "WIP: second | with remainder",
         },
     ]
+
+
+def test_get_unpushed_reports_no_upstream_and_ahead_branches_only(monkeypatch):
+    calls = []
+
+    def run_git(repo, args):
+        calls.append((repo, args))
+        if args[0] == "for-each-ref":
+            return (
+                "no-upstream\t\n"
+                "ahead-branch\torigin/ahead-branch\n"
+                "synced-branch\torigin/synced-branch\n"
+            )
+        if args[-1] == "origin/ahead-branch..ahead-branch":
+            return "3\n"
+        if args[-1] == "origin/synced-branch..synced-branch":
+            return "0\n"
+        raise AssertionError(f"unexpected git arguments: {args}")
+
+    monkeypatch.setattr(loose, "_run_git", run_git)
+
+    result = loose.get_unpushed("/repo")
+
+    assert result == [
+        {"branch": "no-upstream", "ahead": 0, "has_upstream": False},
+        {"branch": "ahead-branch", "ahead": 3, "has_upstream": True},
+    ]
+    assert len(calls) == 3
+    assert all(repo == "/repo" for repo, _ in calls)
+
+
+def test_get_worktrees_parses_current_detached_and_additional_entries(
+    monkeypatch, tmp_path
+):
+    current_path = tmp_path / "current"
+    additional_path = tmp_path / "additional"
+    output = (
+        f"worktree {current_path}\n"
+        "HEAD abc123\n"
+        "branch refs/heads/main\n"
+        "\n"
+        "worktree /repo/detached\n"
+        "HEAD def456\n"
+        "detached\n"
+        "\n"
+        f"worktree {additional_path}\n"
+        "HEAD ghi789\n"
+        "branch refs/heads/topic\n"
+    )
+    calls = []
+
+    def run_git(repo, args):
+        calls.append((repo, args))
+        return output
+
+    monkeypatch.setattr(loose, "_run_git", run_git)
+
+    result = loose.get_worktrees(str(current_path))
+
+    assert result == [
+        {"path": str(current_path), "branch": "main", "is_current": True},
+        {"path": "/repo/detached", "detached": True, "is_current": False},
+        {"path": str(additional_path), "branch": "topic", "is_current": False},
+    ]
+    assert calls == [(str(current_path), ["worktree", "list", "--porcelain"])]
