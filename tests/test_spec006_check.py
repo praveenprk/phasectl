@@ -60,6 +60,36 @@ def test_check_catches_subsystem_exceptions_and_continues(check_env, monkeypatch
     assert payload["checks"][2]["status"] == "ok"
 
 
+def test_check_config_load_error_propagates_before_checks(check_env, monkeypatch):
+    runner, _, config_file = check_env
+    config_file.unlink()
+    error = RuntimeError("distinctive config load failure")
+    subsystem_calls = []
+
+    def fail_config_load():
+        raise error
+
+    def record_subsystem_call(*args, **kwargs):
+        subsystem_calls.append((args, kwargs))
+
+    monkeypatch.setattr(cli, "_load_config", fail_config_load)
+    for name in (
+        "key_source",
+        "list_phases",
+        "load_phase",
+        "get_index_path",
+        "is_git_repo",
+    ):
+        monkeypatch.setattr(cli, name, record_subsystem_call)
+
+    result = runner.invoke(cli.app, ["check", "--json"])
+
+    assert result.exception is error
+    assert result.stdout == ""
+    assert subsystem_calls == []
+    assert not config_file.exists()
+
+
 def test_check_does_not_make_api_request_or_write_graph(check_env, monkeypatch):
     runner, _, _ = check_env
     graph_writes = []
