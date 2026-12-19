@@ -13,11 +13,12 @@ INV-008-03 — A rebuild MUST use the session's stored close-time `graph_summary
 INV-008-04 — `graph --rebuild` for an unknown session MUST print `Session not found: <session>` on stderr and exit 1. Verified by: tests/test_q004_graph_synced.py::test_graph_rebuild_unknown_session_reports_it
 INV-008-05 — `graph --rebuild` for an open session MUST print a message naming the session and stating that only closed sessions can be rebuilt, on stderr, and exit 1. Verified by: tests/test_q004_graph_synced.py::test_graph_rebuild_open_session_reports_it
 INV-008-06 — The display JSON MUST include only sessions matching the selected project, in descending `created_at` order; if the graph file is missing, it MUST return `{"sessions": []}`. Verified by: tests/test_spec008_graph.py::test_graph_json_filters_project_and_orders_sessions_descending, tests/test_spec008_graph.py::test_graph_json_for_missing_file_returns_empty_sessions
+INV-008-07 — `graph --rebuild` without a session MUST attempt every closed session and MUST NOT attempt open sessions. Verified by: tests/test_spec008_graph.py::test_graph_rebuild_without_session_attempts_all_closed_sessions
+INV-008-08 — If rebuilding one session fails, the command MUST report the failure on stderr, exit 1, and continue attempting subsequent sessions. Verified by: tests/test_spec008_graph.py::test_graph_rebuild_reports_failure_and_attempts_subsequent_sessions
 
 ## Open points
 - The display path's project filtering, descending session ordering and missing-file JSON-empty response have focused tests (INV-008-06). JSON formatting beyond that response, human output, the empty-existing-graph response, the missing-file human message, and the graph query failure path remain without focused tests.
 - The `Graph query failed: <exception>` path and the treatment of a malformed or unreadable graph file as empty have no test.
-- `--rebuild` with no `SESSION` (rebuild every closed session) and the failure path where one rebuild returns false have no focused test.
 - `--quiet` is accepted but unused; the SPEC does not claim it suppresses or changes any output.
 - A rebuild saves nodes and edges through separate writes, so a failure part-way through can leave the graph partial; the SPEC does not claim atomicity. V-ENG-004-01 records graph divergence after a failed write generally.
 - `--rebuild` ignores `--project`, `--json` and `--quiet`; each rebuilt session's project comes from its stored SQLite row.

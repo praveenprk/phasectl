@@ -49,12 +49,16 @@ Impact    : The eleven backfilled command SPECs remain DRAFT. SPEC-001..003 cite
             initialization and existing-store migration tests there that
             verify database rows and graph data remain unchanged. Remaining gaps leave
             behaviour without adequate test evidence. A behaviour change
-            cannot yet be checked against a fully gated contract.
+            cannot yet be checked against a fully gated contract; this violation
+            remains unfixed.
 Fix       : Close the eleven DRAFT SPECs through the required gates and map the remaining tests to
             INV ids. INV-006-01
             has a focused guard test in
             tests/test_spec006_check.py. The backfills describe current behaviour;
             they do not replace the RFC/SPEC gates for future changes.
+            The focused persistence test injects an `OSError` in
+            `GraphStore.save_session_node`, and `persist_session_graph`
+            catches and reports it. Other SPEC-008 open points remain.
 Progress  : SPEC-007's register-only behavior is now pinned by
               tests/test_spec007_index.py.
               SPEC-001 quality measures are stated in that SPEC and reflected
@@ -65,6 +69,11 @@ Progress  : SPEC-007's register-only behavior is now pinned by
               with stderr and without stderr, and successful output beginning
               with the refusal prefix (tests/test_spec009_query.py and
               tests/test_spec009_query_errors.py).
+              SPEC-008 records INV-008-01..08; tests cover display filtering/order,
+              missing-file JSON response, rebuild-all selection, rebuild
+              failure warning/continuation, and the CLI false-result path.
+              Other SPEC-008 open points remain. The persistence warning path
+              is covered with an injected `OSError`.
 When      : Before the next feature.
 Status    : OPEN
 Anchor    : DECISION-001

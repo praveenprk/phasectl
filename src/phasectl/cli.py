@@ -1428,7 +1428,8 @@ def graph(
                 sessions = db_store.closed_sessions()
             success = True
             for item in sessions:
-                success = _rebuild_session_graph(db_store, item, config) and success
+                rebuilt = _rebuild_session_graph(db_store, item, config)
+                success = rebuilt and success
             if not success:
                 raise typer.Exit(1)
             return
