@@ -31,7 +31,14 @@ EOF
     for entry in "$root"/docs/violations/*.md; do
         id=${entry##*/}
         id=${id%.md}
-        standard=$(sed -n 's/^SPEC says : \([^—]*\) —.*/\1/p' "$entry" | head -n 1)
+        spec=$(sed -n 's/^SPEC says : //p' "$entry" | head -n 1)
+        standard=$(printf '%s\n' "$spec" | sed -n 's/^\(ENG-STD-[0-9][0-9][0-9]\).*/\1/p')
+        clauses=$(printf '%s\n' "$spec" | grep -oE '§[0-9]+(\.[0-9]+)*' | awk '!seen[$0]++ { if (n++) printf ", "; printf "%s", $0 } END { print "" }')
+        if [ -n "$clauses" ]; then
+            standard="$standard $clauses"
+        else
+            standard=$(printf '%s\n' "$spec" | sed 's/ —.*//')
+        fi
         severity=$(sed -n 's/^Severity  : //p' "$entry" | head -n 1)
         status=$(sed -n 's/^Status    : //p' "$entry" | head -n 1 | sed 's/ —.*//; s/ (.*//')
         printf '| %s | %s | %s | %s |\n' "$id" "$standard" "$severity" "$status"
