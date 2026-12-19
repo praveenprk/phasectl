@@ -137,6 +137,19 @@ def test_inv_005_03_closed_session_closing_phase_is_unchanged(env):
     assert store.get_session(session.id)["closed_at"] == closed_at
 
 
+def test_switch_no_active_session_precedes_unknown_phase_without_update(env):
+    store, _ = env
+    session = open_session(store, "proj", "design")
+    store.close_session(session.id, "review", None, 0)
+
+    result = _switch("--phase", "unknown")
+
+    assert result.exit_code == 3
+    assert "No active session. Run 'phasectl start' first." in result.stderr
+    assert "Phase 'unknown' not found." not in result.stderr
+    assert store.get_session(session.id)["closing_phase"] == "review"
+
+
 def test_inv_005_04_unknown_phase_refuses_with_sorted_names_without_update(env):
     store, _ = env
     session = open_session(store, "proj", "design")
