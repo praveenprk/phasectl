@@ -71,10 +71,10 @@ Anchor    : DECISION-001
 
 ### V-ENG-004-01
 SPEC says : ENG-STD-004 §4.1 — "Errors MUST NOT be silently swallowed." ENG-P-08 — fail closed.
-Code does : src/phasectl/api.py:100-138 `persist_session_graph` catches graph open, write and close failures and warns on stderr (#31, INV-001-12). `phasectl close` still reports success once SQLite holds the session, so the graph can stay partial, with no retry or reconciliation.
+Code does : `close` warns on failed graph persistence (#31); every command retries unsynced closed sessions, and `graph --rebuild [SESSION]` reconciles from SQLite (#63; tests/test_q004_graph_synced.py).
 Severity  : HIGH
-Impact    : The session graph silently diverges from SQLite. `phasectl graph` under-reports linked RFCs and DECISIONs without any signal.
-Fix       : `close` commits to SQLite before the graph write and the two share no transaction, so a graph failure after the commit leaves the graph partial, and re-running `close` cannot recover a closed session. Reversing the order only inverts the failure window, and a killed process can leave either partial state. So define failure reporting and a retry, reconciliation or compensation strategy before changing persistence order. The original SQLite turns stay the source record for rebuilding the graph. A minimum first step is to report the failure on stderr with a non-zero exit, or a warning, and leave SQLite as the source record.
+Impact    : Before resolution, the session graph could silently diverge from SQLite, causing `phasectl graph` to under-report linked RFCs and DECISIONs without any signal.
+Fix       : Keep SQLite as the source record. `close` warns when graph persistence fails and marks a session synced only after a successful graph write; later commands retry unsynced closed sessions, and `graph --rebuild [SESSION]` reconciles from SQLite. This addresses the failure window without relying on re-running `close`.
 When      : With the `close` SPEC (V-ENG-002-01).
 Done      : #31: close warns on stderr when the graph update fails (INV-001-12, Q-003). Q-004: close marks a session graph-synced only after a successful graph write, every command retries unsynced closed sessions, and `graph --rebuild [SESSION]` reconciles on demand, all rebuilt from SQLite as the source record. `close` also stores the deterministic snapshot it linked from, so a rebuild links the same RFCs and DECISIONs even under `--summarize`. Tests: tests/test_q004_graph_synced.py.
 Status    : RESOLVED — 2026-12-05, this change (PR #63)
